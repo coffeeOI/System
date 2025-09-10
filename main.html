@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统基础管理平台</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* 主页面样式 */
+        .content-frame {
+            flex: 1;
+            border: none;
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* 内容区域样式 */
+        .content {
+            overflow: hidden;
+        }
+        
+        /* 模式切换相关样式 */
+        .mode-switch {
+            position: relative;
+            margin-right: 16px;
+        }
+        
+        .mode-switch-btn {
+            display: flex;
+            align-items: center;
+            padding: 8px 16px;
+            background-color: var(--white-color);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+        
+        .mode-switch-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .mode-switch-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 4px;
+            padding: 8px 0;
+            background-color: var(--white-color);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-shadow: var(--box-shadow);
+            min-width: 160px;
+            display: none;
+            z-index: 100;
+        }
+        
+        .mode-switch-dropdown.show {
+            display: block;
+        }
+        
+        .mode-option {
+            padding: 8px 16px;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+        
+        .mode-option:hover {
+            background-color: var(--hover-color);
+        }
+        
+        .mode-option.active {
+            background-color: var(--primary-color);
+            color: var(--white-color);
+        }
+        
+        /* 模式切换通知 */
+        .mode-switch-notification {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            padding: 12px 20px;
+            background-color: var(--success-color);
+            color: var(--white-color);
+            border-radius: 4px;
+            box-shadow: var(--box-shadow);
+            z-index: 1000;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .menu-section-title {
+            padding: 12px 16px;
+            font-size: 12px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+    </style>
+    <script src="common.js"></script>
+    <script src="test.js"></script>
+</head>
+<body>
+    <div class="layout-container">
+        <!-- 顶部导航栏 -->
+        <header class="header">
+            <div class="header-left">
+                <span class="sidebar-toggle" id="sidebarToggle">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </span>
+                <div class="logo">系统基础管理平台</div>
+            </div>
+            <div class="header-center">
+                <input type="text" class="search-input" placeholder="搜索...">
+            </div>
+            <div class="header-right">
+                <!-- 模式切换按钮 -->
+                <div class="mode-switch" id="modeSwitch">
+                    <button class="mode-switch-btn">
+                        <span id="currentMode">运维配置模式</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 8px;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="mode-switch-dropdown">
+                        <div class="mode-option active" data-mode="operation">运维配置模式</div>
+                        <div class="mode-option" data-mode="system">系统配置模式</div>
+                    </div>
+                </div>
+                
+                <span class="notification-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                    <span class="notification-badge">3</span>
+                </span>
+                <div class="user-info">
+                    <div class="avatar">管理</div>
+                    <span class="username">系统管理员</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 模式切换通知 -->
+        <div class="mode-switch-notification" id="modeNotification">
+            模式切换成功
+        </div>
+
+        <!-- 主要内容区 -->
+        <div class="main-content">
+            <!-- 左侧菜单 -->
+            <aside class="sidebar" id="sidebar">
+                <!-- 公共菜单 -->
+                <div class="menu-item" data-target="html/dashboard.html" data-mode="both">
+                    <span class="menu-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                    </span>
+                    <span class="menu-text">控制台</span>
+                </div>
+                
+                <!-- 运维配置模式菜单 -->
+                <div class="menu-section-title" data-mode="operation">运维配置</div>
+                <div class="menu-item" data-target="html/organization.html" data-mode="operation">
+                    <span class="menu-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    </span>
+                    <span class="menu-text">组织架构管理</span>
+                </div>
+                <div class="menu-item" data-target="html/business_architecture.html" data-mode="operation">
+                    <span class="menu-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                    </span>
+                    <span class="menu-text">业务架构管理</span>
+                </div>
+                <div class="menu-item" data-target="html/data_dictionary.html" data-mode="operation">
+                    <span class="menu-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    </span>
+                    <span class="menu-text">数据字典管理</span>
+                </div>
+                <div class="menu-item" data-target="html/system_resource.html" data-mode="operation">
+                    <span class="menu-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    </span>
+                    <span class="menu-text">系统资源管理</span>
+                </div>
+                <div class="menu-item" data-target="html/system_role.html" data-mode="operation">
+                    <span class="menu-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    </span>
+                    <span class="menu-text">系统角色管理</span>
+                </div>
+                <div class="menu-item" data-target="html/user_authorization.html" data-mode="operation">
+                    <span class="menu-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    </span>
+                    <span class="menu-text">系统用户管理</span>
+                </div>
+                <!-- <div class="menu-item" data-target="html/business_permission.html" data-mode="operation">
+                    <span class="menu-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    </span>
+                    <span class="menu-text">业务权限管理</span>
+                </div> -->
+                <div class="menu-item" data-target="html/data_permission.html" data-mode="operation">
+                    <span class="menu-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                    </span>
+                    <span class="menu-text">数据权限管理</span>
+                </div>
+                <div class="menu-item" data-target="html/system_schedule.html" data-mode="operation">
+                    <span class="menu-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    </span>
+                    <span class="menu-text">系统定时管理</span>
+                </div>
+                <!-- <div class="menu-item" data-target="html/user.html" data-mode="operation">
+                    <span class="menu-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    </span>
+                    <span class="menu-text">用户管理</span>
+                </div> -->
+                <div class="menu-item" data-target="html/log.html" data-mode="operation">
+                    <span class="menu-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                    </span>
+                    <span class="menu-text">日志管理</span>
+                </div>
+                
+                <!-- 系统配置模式菜单 -->
+                <div class="menu-section-title" data-mode="system">系统配置</div>
+                <div class="menu-item" data-target="html/business_role.html" data-mode="system">
+                    <span class="menu-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    </span>
+                    <span class="menu-text">业务角色管理</span>
+                </div>
+                <!-- <div class="menu-item" data-target="html/business_authorization.html" data-mode="system">
+                    <span class="menu-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    </span>
+                    <span class="menu-text">人员赋权管理</span>
+                </div> -->
+                <!-- <div class="menu-item" data-target="html/menu_adjust.html" data-mode="system">
+                    <span class="menu-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                    </span>
+                    <span class="menu-text">菜单调整管理</span>
+                </div> -->
+                <div class="menu-item" data-target="html/data_dictionary.html" data-mode="system">
+                    <span class="menu-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    </span>
+                    <span class="menu-text">字典调整管理</span>
+                </div>
+                <div class="menu-item" data-target="html/user_authorization.html" data-mode="system">
+                    <span class="menu-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    </span>
+                    <span class="menu-text">用户管理</span>
+                </div>
+                <div class="menu-item" data-target="html/organization.html" data-mode="system">
+                    <span class="menu-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    </span>
+                    <span class="menu-text">组织架构管理</span>
+                </div>
+                <div class="menu-item" data-target="html/business_architecture.html" data-mode="system">
+                    <span class="menu-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                    </span>
+                    <span class="menu-text">业务架构管理</span>
+                </div>
+            </aside>
+
+            <!-- 内容区 - 用于加载其他页面 -->
+            <main class="content" style="padding: 0;">
+                <iframe id="contentFrame" class="content-frame" src="html/dashboard.html"></iframe>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // 侧边栏切换
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('collapsed');
+        });
+
+        // 模式切换功能
+        const modeSwitch = document.getElementById('modeSwitch');
+        const modeSwitchBtn = modeSwitch.querySelector('.mode-switch-btn');
+        const modeDropdown = modeSwitch.querySelector('.mode-switch-dropdown');
+        const modeOptions = modeDropdown.querySelectorAll('.mode-option');
+        const currentModeElement = document.getElementById('currentMode');
+        const modeNotification = document.getElementById('modeNotification');
+        let currentMode = 'operation'; // 默认运维配置模式
+
+        // 切换模式下拉菜单
+        modeSwitchBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            modeDropdown.classList.toggle('show');
+        });
+
+        // 点击页面其他地方关闭下拉菜单
+        document.addEventListener('click', function() {
+            if (modeDropdown.classList.contains('show')) {
+                modeDropdown.classList.remove('show');
+            }
+        });
+
+        // 阻止下拉菜单内点击事件冒泡
+        modeDropdown.addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+
+        // 模式选项点击事件
+        modeOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                const newMode = this.getAttribute('data-mode');
+                if (newMode !== currentMode) {
+                    // 更新当前模式
+                    currentMode = newMode;
+                    currentModeElement.textContent = this.textContent;
+                    
+                    // 更新选项的激活状态
+                    modeOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // 切换菜单项显示
+                    updateMenuDisplay();
+                    
+                    // 显示切换成功通知
+                    showModeNotification();
+                    
+                    // 加载默认页面
+                    loadDefaultPageForMode();
+                }
+                
+                // 关闭下拉菜单
+                modeDropdown.classList.remove('show');
+            });
+        });
+
+        // 更新菜单显示
+        function updateMenuDisplay() {
+            const menuItems = document.querySelectorAll('.menu-item, .menu-section-title');
+            menuItems.forEach(item => {
+                const itemMode = item.getAttribute('data-mode');
+                if (itemMode === currentMode || itemMode === 'both') {
+                    item.style.display = 'flex';
+                    if (item.classList.contains('menu-section-title')) {
+                        item.style.display = 'block';
+                    }
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // 显示模式切换通知
+        function showModeNotification() {
+            modeNotification.style.display = 'block';
+            setTimeout(() => {
+                modeNotification.style.display = 'none';
+            }, 3000);
+        }
+
+        // 根据模式加载默认页面
+        function loadDefaultPageForMode() {
+            let defaultPage = 'html/dashboard.html';
+            document.getElementById('contentFrame').src = defaultPage;
+            
+            // 更新页面标题
+            document.title = '系统基础管理平台 - 控制台';
+            
+            // 重置菜单项的激活状态
+            const menuItems = document.querySelectorAll('.menu-item');
+            menuItems.forEach(item => {
+                if (item.getAttribute('data-target') === defaultPage && 
+                    (item.getAttribute('data-mode') === currentMode || item.getAttribute('data-mode') === 'both')) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        // 菜单点击事件
+        const menuItems = document.querySelectorAll('.menu-item');
+        menuItems.forEach(item => {
+            item.addEventListener('click', function() {
+                // 检查当前模式是否支持该菜单项
+                const itemMode = this.getAttribute('data-mode');
+                if (itemMode !== currentMode && itemMode !== 'both') {
+                    return;
+                }
+                
+                // 移除所有菜单项的active状态
+                menuItems.forEach(menuItem => menuItem.classList.remove('active'));
+                
+                // 为当前点击的菜单项添加active状态
+                this.classList.add('active');
+                
+                // 获取目标页面
+                const targetPage = this.getAttribute('data-target');
+                
+                // 更新iframe的src属性来加载新页面
+                document.getElementById('contentFrame').src = targetPage;
+                
+                // 更新页面标题
+                document.title = '系统基础管理平台 - ' + this.querySelector('.menu-text').textContent;
+            });
+        });
+
+        // 初始化
+        function init() {
+            // 更新菜单显示
+            updateMenuDisplay();
+            
+            // 默认激活第一个菜单项
+            const firstMenuItem = document.querySelector(`.menu-item[data-mode="${currentMode}"], .menu-item[data-mode="both"]`);
+            if (firstMenuItem) {
+                firstMenuItem.classList.add('active');
+            }
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            init();
+        });
+    </script>
+<script>
+        // 测试JavaScript是否正常工作
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Document loaded!');
+            if (typeof Test !== 'undefined') {
+                Test.init();
+            }
+        });
+    </script>
+    </body>
+</html>
