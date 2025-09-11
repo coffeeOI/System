@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>字典调整管理 - 系统基础管理平台</title>
+    <style>
+        /* 基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 14px;
+            color: #333;
+            background-color: #f5f7fa;
+            line-height: 1.5;
+        }
+        
+        .container {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* 页面头部样式 */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .page-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 16px;
+            font-size: 14px;
+            border-radius: 4px;
+            border: 1px solid #d9d9d9;
+            background-color: #fff;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: #333;
+        }
+        
+        .btn:hover {
+            color: #1890ff;
+            border-color: #1890ff;
+        }
+        
+        .btn-primary {
+            color: #fff;
+            background-color: #1890ff;
+            border-color: #1890ff;
+        }
+        
+        .btn-primary:hover {
+            color: #fff;
+            background-color: #40a9ff;
+            border-color: #40a9ff;
+        }
+        
+        .btn-success {
+            color: #fff;
+            background-color: #52c41a;
+            border-color: #52c41a;
+        }
+        
+        .btn-success:hover {
+            color: #fff;
+            background-color: #73d13d;
+            border-color: #73d13d;
+        }
+        
+        .btn-danger {
+            color: #fff;
+            background-color: #ff4d4f;
+            border-color: #ff4d4f;
+        }
+        
+        .btn-danger:hover {
+            color: #fff;
+            background-color: #ff7875;
+            border-color: #ff7875;
+        }
+        
+        .btn-group .btn {
+            border-radius: 0;
+            margin-left: -1px;
+        }
+        
+        .btn-group .btn:first-child {
+            border-radius: 4px 0 0 4px;
+        }
+        
+        .btn-group .btn:last-child {
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* 搜索区域样式 */
+        .search-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 16px;
+            background-color: #fff;
+            border-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .search-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .search-item label {
+            color: #666;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        
+        .search-item input,
+        .search-item select {
+            padding: 6px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            min-width: 150px;
+        }
+        
+        .search-item input:focus,
+        .search-item select:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+        
+        .search-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* 表格样式 */
+        .table-container {
+            background-color: #fff;
+            border-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        th {
+            background-color: #fafafa;
+            font-weight: 600;
+            color: #666;
+            white-space: nowrap;
+        }
+        
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        /* 标签样式 */
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 2px;
+            font-size: 12px;
+            color: #fff;
+        }
+        
+        .tag-active {
+            background-color: #52c41a;
+        }
+        
+        .tag-inactive {
+            background-color: #d9d9d9;
+        }
+        
+        .tag-type-system {
+            background-color: #1890ff;
+        }
+        
+        .tag-type-business {
+            background-color: #faad14;
+        }
+        
+        /* 分页样式 */
+        .pagination {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 16px;
+            background-color: #fff;
+            border-top: 1px solid #f0f0f0;
+            gap: 10px;
+        }
+        
+        .pagination-info {
+            margin-right: auto;
+            color: #666;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .pagination-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid #d9d9d9;
+            background-color: #fff;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .pagination-btn:hover:not(:disabled) {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        
+        .pagination-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        
+        .pagination-btn.active {
+            background-color: #1890ff;
+            color: #fff;
+            border-color: #1890ff;
+        }
+        
+        /* 弹窗样式 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        
+        .modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            background-color: #fff;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            transform: translateY(-20px);
+            transition: transform 0.3s;
+        }
+        
+        .modal.show .modal-content {
+            transform: translateY(0);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .modal-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #999;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+        
+        .modal-close:hover {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        .modal-body {
+            padding: 24px;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 16px 24px;
+            border-top: 1px solid #e8e8e8;
+            gap: 10px;
+        }
+        
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 16px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        /* 字典项列表样式 */
+        .dict-items-container {
+            margin-top: 20px;
+            border: 1px solid #e8e8e8;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .dict-items-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background-color: #fafafa;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .dict-items-title {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .add-dict-item-btn {
+            padding: 4px 12px;
+            font-size: 12px;
+        }
+        
+        .dict-items-body {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .dict-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            gap: 16px;
+        }
+        
+        .dict-item:last-child {
+            border-bottom: none;
+        }
+        
+        .dict-item input {
+            flex: 1;
+            padding: 6px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .dict-item .sort-input {
+            width: 80px;
+        }
+        
+        .dict-item .delete-btn {
+            padding: 4px 8px;
+            background-color: #ff4d4f;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .dict-item .delete-btn:hover {
+            background-color: #ff7875;
+        }
+        
+        /* 通知样式 */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 4px;
+            color: #fff;
+            z-index: 2000;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .notification-success {
+            background-color: #52c41a;
+        }
+        
+        .notification-error {
+            background-color: #ff4d4f;
+        }
+        
+        .notification-warning {
+            background-color: #faad14;
+        }
+        
+        /* 确认弹窗样式 */
+        .confirm-modal {
+            max-width: 400px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .search-area {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-actions {
+                margin-left: 0;
+                justify-content: flex-end;
+            }
+            
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .dict-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .dict-item .sort-input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 页面头部 -->
+        <div class="page-header">
+            <h1 class="page-title">字典调整管理</h1>
+            <div class="header-actions">
+                <button id="addDictBtn" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 5px;">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    新增字典
+                </button>
+                <button id="importBtn" class="btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 5px;">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    导入
+                </button>
+                <button id="exportBtn" class="btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 5px;">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    导出
+                </button>
+                <button id="refreshBtn" class="btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 5px;">
+                        <path d="M1 4v6h6"></path>
+                        <path d="M23 20v-6h-6"></path>
+                        <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path>
+                    </svg>
+                    刷新
+                </button>
+            </div>
+        </div>
+        
+        <!-- 搜索区域 -->
+        <div class="search-area">
+            <div class="search-item">
+                <label for="dictCodeInput">字典编码：</label>
+                <input type="text" id="dictCodeInput" placeholder="请输入字典编码">
+            </div>
+            <div class="search-item">
+                <label for="dictNameInput">字典名称：</label>
+                <input type="text" id="dictNameInput" placeholder="请输入字典名称">
+            </div>
+            <div class="search-item">
+                <label for="dictTypeSelect">字典类型：</label>
+                <select id="dictTypeSelect">
+                    <option value="">全部</option>
+                    <option value="system">系统字典</option>
+                    <option value="business">业务字典</option>
+                </select>
+            </div>
+            <div class="search-item">
+                <label for="statusSelect">状态：</label>
+                <select id="statusSelect">
+                    <option value="">全部</option>
+                    <option value="active">启用</option>
+                    <option value="inactive">禁用</option>
+                </select>
+            </div>
+            <div class="search-actions">
+                <button id="searchBtn" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 5px;">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    搜索
+                </button>
+                <button id="resetBtn" class="btn">重置</button>
+            </div>
+        </div>
+        
+        <!-- 字典列表表格 -->
+        <div class="table-container">
+            <div class="table-wrapper">
+                <table id="dictTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 60px;">序号</th>
+                            <th>字典编码</th>
+                            <th>字典名称</th>
+                            <th>字典类型</th>
+                            <th>描述</th>
+                            <th>状态</th>
+                            <th style="width: 180px;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-dict-id="1">
+                            <td>1</td>
+                            <td>SYSTEM_STATUS</td>
+                            <td>系统状态</td>
+                            <td><span class="tag tag-type-system">系统字典</span></td>
+                            <td>系统全局状态定义</td>
+                            <td><span class="tag tag-active">启用</span></td>
+                            <td>
+                                <button class="btn edit-dict-btn" data-dict-id="1">编辑</button>
+                                <button class="btn view-dict-items-btn" data-dict-id="1">字典项</button>
+                            </td>
+                        </tr>
+                        <tr data-dict-id="2">
+                            <td>2</td>
+                            <td>USER_TYPE</td>
+                            <td>用户类型</td>
+                            <td><span class="tag tag-type-system">系统字典</span></td>
+                            <td>系统用户类型定义</td>
+                            <td><span class="tag tag-active">启用</span></td>
+                            <td>
+                                <button class="btn edit-dict-btn" data-dict-id="2">编辑</button>
+                                <button class="btn view-dict-items-btn" data-dict-id="2">字典项</button>
+                            </td>
+                        </tr>
+                        <tr data-dict-id="3">
+                            <td>3</td>
+                            <td>BUSINESS_CATEGORY</td>
+                            <td>业务分类</td>
+                            <td><span class="tag tag-type-business">业务字典</span></td>
+                            <td>业务数据分类定义</td>
+                            <td><span class="tag tag-active">启用</span></td>
+                            <td>
+                                <button class="btn edit-dict-btn" data-dict-id="3">编辑</button>
+                                <button class="btn view-dict-items-btn" data-dict-id="3">字典项</button>
+                            </td>
+                        </tr>
+                        <tr data-dict-id="4">
+                            <td>4</td>
+                            <td>PRODUCT_STATUS</td>
+                            <td>产品状态</td>
+                            <td><span class="tag tag-type-business">业务字典</span></td>
+                            <td>产品生命周期状态</td>
+                            <td><span class="tag tag-inactive">禁用</span></td>
+                            <td>
+                                <button class="btn edit-dict-btn" data-dict-id="4">编辑</button>
+                                <button class="btn view-dict-items-btn" data-dict-id="4">字典项</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 分页控件 -->
+            <div class="pagination">
+                <div class="pagination-info">显示 1-4 条，共 4 条</div>
+                <div class="pagination-controls">
+                    <button class="pagination-btn" disabled>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                    </button>
+                    <button class="pagination-btn active">1</button>
+                    <button class="pagination-btn" disabled>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 字典编辑弹窗 -->
+    <div id="dictEditModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">编辑字典</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="dictForm">
+                    <input type="hidden" id="dictId" value="">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dictCode">字典编码 <span style="color: #ff4d4f;">*</span></label>
+                            <input type="text" id="dictCode" placeholder="请输入字典编码" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="dictName">字典名称 <span style="color: #ff4d4f;">*</span></label>
+                            <input type="text" id="dictName" placeholder="请输入字典名称" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dictType">字典类型 <span style="color: #ff4d4f;">*</span></label>
+                            <select id="dictType" required>
+                                <option value="system">系统字典</option>
+                                <option value="business">业务字典</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="dictStatus">状态</label>
+                            <select id="dictStatus">
+                                <option value="active">启用</option>
+                                <option value="inactive">禁用</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="dictDescription">描述</label>
+                        <textarea id="dictDescription" rows="3" placeholder="请输入字典描述"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelEdit" class="btn">取消</button>
+                <button id="saveDict" class="btn btn-primary">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 字典项管理弹窗 -->
+    <div id="dictItemsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="dictItemsModalTitle">字典项管理 - <span id="currentDictName">系统状态</span></h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="currentDictId" value="">
+                <div class="dict-items-container">
+                    <div class="dict-items-header">
+                        <div class="dict-items-title">字典项列表</div>
+                        <button id="addDictItemBtn" class="btn add-dict-item-btn btn-success">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            添加字典项
+                        </button>
+                    </div>
+                    <div class="dict-items-body" id="dictItemsBody">
+                        <!-- 字典项会动态添加到这里 -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelDictItems" class="btn">取消</button>
+                <button id="saveDictItems" class="btn btn-primary">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 导入/导出弹窗 -->
+    <div id="importExportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="importExportModalTitle">导入字典</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="importContent">
+                    <div class="form-group">
+                        <label for="importFile">选择文件</label>
+                        <input type="file" id="importFile" accept=".json,.xml,.csv">
+                    </div>
+                    <div class="form-group">
+                        <label>文件格式说明</label>
+                        <p style="color: #666; font-size: 12px; margin-top: 4px;">请选择JSON、XML或CSV格式的字典数据文件进行导入。文件应包含字典编码、名称、类型及字典项等信息。</p>
+                    </div>
+                    <div class="form-group">
+                        <label>导入方式</label>
+                        <div style="margin-top: 8px;">
+                            <label style="display: flex; align-items: center; margin-bottom: 8px;">
+                                <input type="radio" name="importType" value="override" checked> 覆盖已有字典数据
+                            </label>
+                            <label style="display: flex; align-items: center;">
+                                <input type="radio" name="importType" value="merge"> 合并到已有字典数据
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div id="exportContent" style="display: none;">
+                    <div class="form-group">
+                        <label>导出范围</label>
+                        <div style="margin-top: 8px;">
+                            <label style="display: flex; align-items: center; margin-bottom: 8px;">
+                                <input type="radio" name="exportScope" value="all" checked> 导出所有字典
+                            </label>
+                            <label style="display: flex; align-items: center;">
+                                <input type="radio" name="exportScope" value="current" disabled> 导出当前搜索结果
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>导出格式</label>
+                        <div style="margin-top: 8px;">
+                            <label style="display: flex; align-items: center; margin-bottom: 8px;">
+                                <input type="radio" name="exportFormat" value="json" checked> JSON格式
+                            </label>
+                            <label style="display: flex; align-items: center; margin-bottom: 8px;">
+                                <input type="radio" name="exportFormat" value="xml"> XML格式
+                            </label>
+                            <label style="display: flex; align-items: center;">
+                                <input type="radio" name="exportFormat" value="csv"> CSV格式
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelImportExport" class="btn">取消</button>
+                <button id="confirmImportExport" class="btn btn-primary">确定</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 确认弹窗 -->
+    <div id="confirmModal" class="modal confirm-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">确认操作</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage">确定要删除此字典吗？</p>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelConfirm" class="btn">取消</button>
+                <button id="confirmAction" class="btn btn-primary">确定</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 通知组件 -->
+    <div id="notification" class="notification"></div>
+    
+    <script>
+        // 获取DOM元素
+        const dictEditModal = document.getElementById('dictEditModal');
+        const dictItemsModal = document.getElementById('dictItemsModal');
+        const importExportModal = document.getElementById('importExportModal');
+        const confirmModal = document.getElementById('confirmModal');
+        const notification = document.getElementById('notification');
+        const modalTitle = document.getElementById('modalTitle');
+        const dictItemsModalTitle = document.getElementById('dictItemsModalTitle');
+        const currentDictName = document.getElementById('currentDictName');
+        const importExportModalTitle = document.getElementById('importExportModalTitle');
+        const dictForm = document.getElementById('dictForm');
+        const dictIdInput = document.getElementById('dictId');
+        const dictCodeInput = document.getElementById('dictCode');
+        const dictNameInput = document.getElementById('dictName');
+        const dictTypeSelect = document.getElementById('dictType');
+        const dictDescriptionInput = document.getElementById('dictDescription');
+        const dictStatusSelect = document.getElementById('dictStatus');
+        const currentDictIdInput = document.getElementById('currentDictId');
+        const dictItemsBody = document.getElementById('dictItemsBody');
+        const importContent = document.getElementById('importContent');
+        const exportContent = document.getElementById('exportContent');
+        const confirmMessage = document.getElementById('confirmMessage');
+        
+        // 当前操作的字典ID
+        let currentDictId = null;
+        let currentOperation = ''; // 'add' 或 'edit'
+        
+        // 字典项数据
+        const dictItemsData = {
+            '1': [
+                { id: '1', code: 'ACTIVE', name: '启用', sort: 1, status: 'active' },
+                { id: '2', code: 'INACTIVE', name: '禁用', sort: 2, status: 'active' },
+                { id: '3', code: 'DELETED', name: '已删除', sort: 3, status: 'active' }
+            ],
+            '2': [
+                { id: '4', code: 'ADMIN', name: '管理员', sort: 1, status: 'active' },
+                { id: '5', code: 'USER', name: '普通用户', sort: 2, status: 'active' },
+                { id: '6', code: 'GUEST', name: '访客', sort: 3, status: 'active' }
+            ],
+            '3': [
+                { id: '7', code: 'A', name: '分类A', sort: 1, status: 'active' },
+                { id: '8', code: 'B', name: '分类B', sort: 2, status: 'active' },
+                { id: '9', code: 'C', name: '分类C', sort: 3, status: 'active' }
+            ],
+            '4': [
+                { id: '10', code: 'DRAFT', name: '草稿', sort: 1, status: 'inactive' },
+                { id: '11', code: 'PUBLISHED', name: '已发布', sort: 2, status: 'inactive' },
+                { id: '12', code: 'OFFLINE', name: '已下线', sort: 3, status: 'inactive' }
+            ]
+        };
+        
+        // 显示通知
+        function showNotification(message, type = 'success') {
+            notification.textContent = message;
+            notification.className = `notification notification-${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // 显示字典编辑弹窗
+        function showDictEditModal(operation, dictId = null) {
+            currentOperation = operation;
+            currentDictId = dictId;
+            
+            // 设置弹窗标题
+            modalTitle.textContent = operation === 'add' ? '新增字典' : '编辑字典';
+            
+            // 重置表单
+            dictForm.reset();
+            dictIdInput.value = dictId || '';
+            
+            // 如果是编辑字典，填充表单数据
+            if (operation === 'edit' && dictId) {
+                // 这里应该从服务器获取字典数据，这里只是模拟
+                const dictData = getDictDataById(dictId);
+                if (dictData) {
+                    dictCodeInput.value = dictData.code || '';
+                    dictNameInput.value = dictData.name || '';
+                    dictTypeSelect.value = dictData.type || 'business';
+                    dictDescriptionInput.value = dictData.description || '';
+                    dictStatusSelect.value = dictData.status || 'active';
+                }
+            }
+            
+            dictEditModal.classList.add('show');
+        }
+        
+        // 隐藏字典编辑弹窗
+        function hideDictEditModal() {
+            dictEditModal.classList.remove('show');
+            currentDictId = null;
+            currentOperation = '';
+        }
+        
+        // 显示字典项管理弹窗
+        function showDictItemsModal(dictId) {
+            currentDictId = dictId;
+            currentDictIdInput.value = dictId;
+            
+            // 获取字典名称
+            const dictData = getDictDataById(dictId);
+            if (dictData) {
+                currentDictName.textContent = dictData.name || '';
+            }
+            
+            // 加载字典项数据
+            loadDictItems(dictId);
+            
+            dictItemsModal.classList.add('show');
+        }
+        
+        // 隐藏字典项管理弹窗
+        function hideDictItemsModal() {
+            dictItemsModal.classList.remove('show');
+            currentDictId = null;
+        }
+        
+        // 显示导入/导出弹窗
+        function showImportExportModal(type) {
+            importExportModalTitle.textContent = type === 'import' ? '导入字典' : '导出字典';
+            
+            // 显示对应的内容
+            if (type === 'import') {
+                importContent.style.display = 'block';
+                exportContent.style.display = 'none';
+            } else {
+                importContent.style.display = 'none';
+                exportContent.style.display = 'block';
+            }
+            
+            importExportModal.classList.add('show');
+        }
+        
+        // 隐藏导入/导出弹窗
+        function hideImportExportModal() {
+            importExportModal.classList.remove('show');
+        }
+        
+        // 显示确认弹窗
+        function showConfirmModal(message, confirmCallback) {
+            confirmMessage.textContent = message;
+            confirmModal.classList.add('show');
+            
+            // 移除之前的事件监听器
+            const confirmAction = document.getElementById('confirmAction');
+            const newConfirmAction = confirmAction.cloneNode(true);
+            confirmAction.parentNode.replaceChild(newConfirmAction, confirmAction);
+            
+            // 添加新的事件监听器
+            newConfirmAction.addEventListener('click', () => {
+                confirmCallback();
+                hideConfirmModal();
+            });
+        }
+        
+        // 隐藏确认弹窗
+        function hideConfirmModal() {
+            confirmModal.classList.remove('show');
+        }
+        
+        // 搜索字典
+        function searchDicts() {
+            const dictCode = document.getElementById('dictCodeInput').value;
+            const dictName = document.getElementById('dictNameInput').value;
+            const dictType = document.getElementById('dictTypeSelect').value;
+            const status = document.getElementById('statusSelect').value;
+            
+            // 这里应该是实际的搜索逻辑，这里只是模拟
+            showNotification('搜索条件已应用');
+        }
+        
+        // 重置搜索条件
+        function resetSearch() {
+            document.getElementById('dictCodeInput').value = '';
+            document.getElementById('dictNameInput').value = '';
+            document.getElementById('dictTypeSelect').value = '';
+            document.getElementById('statusSelect').value = '';
+            showNotification('搜索条件已重置');
+        }
+        
+        // 刷新数据
+        function refreshData() {
+            showNotification('数据已刷新');
+        }
+        
+        // 保存字典信息
+        function saveDict() {
+            // 表单验证
+            if (!dictCodeInput.value.trim()) {
+                showNotification('请输入字典编码', 'error');
+                dictCodeInput.focus();
+                return;
+            }
+            
+            if (!dictNameInput.value.trim()) {
+                showNotification('请输入字典名称', 'error');
+                dictNameInput.focus();
+                return;
+            }
+            
+            // 构建字典数据
+            const dictData = {
+                id: dictIdInput.value,
+                code: dictCodeInput.value.trim(),
+                name: dictNameInput.value.trim(),
+                type: dictTypeSelect.value,
+                description: dictDescriptionInput.value.trim(),
+                status: dictStatusSelect.value
+            };
+            
+            // 这里应该是实际的保存逻辑，这里只是模拟
+            if (currentOperation === 'add') {
+                showNotification('字典添加成功');
+            } else {
+                showNotification('字典更新成功');
+            }
+            
+            // 关闭弹窗
+            hideDictEditModal();
+            
+            // 刷新表格
+            refreshData();
+        }
+        
+        // 删除字典
+        function deleteDict(dictId) {
+            showConfirmModal('确定要删除此字典吗？删除后将无法恢复。', () => {
+                // 这里应该是实际的删除逻辑，这里只是模拟
+                showNotification('字典删除成功');
+                
+                // 刷新表格
+                refreshData();
+            });
+        }
+        
+        // 根据ID获取字典数据（模拟）
+        function getDictDataById(dictId) {
+            // 模拟数据，实际应该从服务器获取
+            const dictDataMap = {
+                '1': {
+                    id: '1',
+                    code: 'SYSTEM_STATUS',
+                    name: '系统状态',
+                    type: 'system',
+                    description: '系统全局状态定义',
+                    status: 'active'
+                },
+                '2': {
+                    id: '2',
+                    code: 'USER_TYPE',
+                    name: '用户类型',
+                    type: 'system',
+                    description: '系统用户类型定义',
+                    status: 'active'
+                },
+                '3': {
+                    id: '3',
+                    code: 'BUSINESS_CATEGORY',
+                    name: '业务分类',
+                    type: 'business',
+                    description: '业务数据分类定义',
+                    status: 'active'
+                },
+                '4': {
+                    id: '4',
+                    code: 'PRODUCT_STATUS',
+                    name: '产品状态',
+                    type: 'business',
+                    description: '产品生命周期状态',
+                    status: 'inactive'
+                }
+            };
+            
+            return dictDataMap[dictId] || null;
+        }
+        
+        // 加载字典项
+        function loadDictItems(dictId) {
+            // 清空当前内容
+            dictItemsBody.innerHTML = '';
+            
+            // 获取字典项数据
+            const dictItems = dictItemsData[dictId] || [];
+            
+            // 添加字典项
+            dictItems.forEach((item, index) => {
+                addDictItemToView(item.code, item.name, item.sort, item.id);
+            });
+            
+            // 如果没有字典项，添加一个空的
+            if (dictItems.length === 0) {
+                addDictItemToView('', '', 1);
+            }
+        }
+        
+        // 添加字典项到视图
+        function addDictItemToView(code = '', name = '', sort = 1, itemId = null) {
+            const dictItem = document.createElement('div');
+            dictItem.className = 'dict-item';
+            
+            // 生成唯一ID
+            const uniqueId = itemId || 'new_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            
+            dictItem.innerHTML = `
+                <input type="hidden" class="dict-item-id" value="${uniqueId}">
+                <input type="text" class="dict-item-code" placeholder="字典项编码" value="${code}" required>
+                <input type="text" class="dict-item-name" placeholder="字典项名称" value="${name}" required>
+                <input type="number" class="dict-item-sort sort-input" placeholder="排序" min="1" value="${sort}" required>
+                <select class="dict-item-status">
+                    <option value="active" ${code && sort === 1 ? 'selected' : ''}>启用</option>
+                    <option value="inactive" ${code && sort !== 1 ? 'selected' : ''}>禁用</option>
+                </select>
+                <button class="delete-btn">删除</button>
+            `;
+            
+            // 添加删除按钮事件
+            const deleteBtn = dictItem.querySelector('.delete-btn');
+            deleteBtn.addEventListener('click', function() {
+                dictItem.remove();
+            });
+            
+            dictItemsBody.appendChild(dictItem);
+        }
+        
+        // 保存字典项
+        function saveDictItems() {
+            const dictId = currentDictIdInput.value;
+            const dictItems = [];
+            let hasError = false;
+            
+            // 收集字典项数据
+            document.querySelectorAll('.dict-item').forEach((item, index) => {
+                const code = item.querySelector('.dict-item-code').value.trim();
+                const name = item.querySelector('.dict-item-name').value.trim();
+                const sort = parseInt(item.querySelector('.dict-item-sort').value) || 1;
+                const status = item.querySelector('.dict-item-status').value;
+                const itemId = item.querySelector('.dict-item-id').value;
+                
+                // 验证
+                if (!code || !name) {
+                    showNotification('字典项编码和名称不能为空', 'error');
+                    hasError = true;
+                    return;
+                }
+                
+                dictItems.push({
+                    id: itemId,
+                    code: code,
+                    name: name,
+                    sort: sort,
+                    status: status
+                });
+            });
+            
+            if (hasError) {
+                return;
+            }
+            
+            // 保存数据（这里只是模拟）
+            dictItemsData[dictId] = dictItems;
+            
+            showNotification('字典项保存成功');
+            hideDictItemsModal();
+        }
+        
+        // 执行导入/导出操作
+        function performImportExport() {
+            const isImport = importContent.style.display === 'block';
+            
+            if (isImport) {
+                // 导入操作
+                const importFile = document.getElementById('importFile').files[0];
+                if (!importFile) {
+                    showNotification('请选择要导入的文件', 'error');
+                    return;
+                }
+                
+                // 模拟导入成功
+                showNotification('字典导入成功');
+            } else {
+                // 导出操作
+                // 模拟导出成功
+                showNotification('字典导出成功');
+            }
+            
+            hideImportExportModal();
+            
+            // 刷新数据
+            refreshData();
+        }
+        
+        // 初始化事件监听器
+        function initEventListeners() {
+            // 新增字典按钮
+            document.getElementById('addDictBtn').addEventListener('click', () => {
+                showDictEditModal('add');
+            });
+            
+            // 导入按钮
+            document.getElementById('importBtn').addEventListener('click', () => {
+                showImportExportModal('import');
+            });
+            
+            // 导出按钮
+            document.getElementById('exportBtn').addEventListener('click', () => {
+                showImportExportModal('export');
+            });
+            
+            // 刷新按钮
+            document.getElementById('refreshBtn').addEventListener('click', refreshData);
+            
+            // 搜索按钮
+            document.getElementById('searchBtn').addEventListener('click', searchDicts);
+            
+            // 重置按钮
+            document.getElementById('resetBtn').addEventListener('click', resetSearch);
+            
+            // 添加字典项按钮
+            document.getElementById('addDictItemBtn').addEventListener('click', () => {
+                const dictItems = document.querySelectorAll('.dict-item');
+                const lastItem = dictItems[dictItems.length - 1];
+                let lastSort = 1;
+                
+                if (lastItem) {
+                    const lastSortInput = lastItem.querySelector('.dict-item-sort');
+                    lastSort = parseInt(lastSortInput.value) + 1;
+                }
+                
+                addDictItemToView('', '', lastSort);
+            });
+            
+            // 关闭弹窗按钮
+            document.querySelectorAll('.modal-close').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const modal = this.closest('.modal');
+                    modal.classList.remove('show');
+                });
+            });
+            
+            // 取消编辑按钮
+            document.getElementById('cancelEdit').addEventListener('click', hideDictEditModal);
+            document.getElementById('cancelDictItems').addEventListener('click', hideDictItemsModal);
+            document.getElementById('cancelImportExport').addEventListener('click', hideImportExportModal);
+            
+            // 取消确认按钮
+            document.getElementById('cancelConfirm').addEventListener('click', hideConfirmModal);
+            
+            // 保存字典按钮
+            document.getElementById('saveDict').addEventListener('click', saveDict);
+            
+            // 保存字典项按钮
+            document.getElementById('saveDictItems').addEventListener('click', saveDictItems);
+            
+            // 确认导入/导出按钮
+            document.getElementById('confirmImportExport').addEventListener('click', performImportExport);
+            
+            // 编辑字典按钮
+            document.querySelectorAll('.edit-dict-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const dictId = this.getAttribute('data-dict-id');
+                    showDictEditModal('edit', dictId);
+                });
+            });
+            
+            // 查看字典项按钮
+            document.querySelectorAll('.view-dict-items-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const dictId = this.getAttribute('data-dict-id');
+                    showDictItemsModal(dictId);
+                });
+            });
+            
+            // 点击弹窗外部关闭弹窗
+            window.addEventListener('click', function(e) {
+                if (e.target === dictEditModal) {
+                    hideDictEditModal();
+                }
+                if (e.target === dictItemsModal) {
+                    hideDictItemsModal();
+                }
+                if (e.target === importExportModal) {
+                    hideImportExportModal();
+                }
+                if (e.target === confirmModal) {
+                    hideConfirmModal();
+                }
+            });
+        }
+        
+        // 初始化函数
+        function init() {
+            initEventListeners();
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

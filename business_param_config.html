@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>业务参数配置</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* 页面布局样式 */
+        .page-content {
+            padding: 20px;
+            height: 100%;
+            overflow-y: auto;
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .page-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* 搜索区域样式 */
+        .search-section {
+            background-color: var(--white-color);
+            padding: 16px;
+            border-radius: 4px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 16px;
+        }
+        
+        .search-row {
+            display: flex;
+            gap: 16px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+        
+        .search-item {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .search-item label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .search-item select,
+        .search-item input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .search-item select:focus,
+        .search-item input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        /* 表格样式 */
+        .table-container {
+            background-color: var(--white-color);
+            border-radius: 4px;
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background-color: var(--bg-color);
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            max-width: 300px;
+            word-break: break-word;
+        }
+        
+        tr:hover {
+            background-color: var(--hover-color);
+        }
+        
+        /* 分页样式 */
+        .pagination {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 16px;
+            gap: 8px;
+        }
+        
+        .page-info {
+            margin-right: auto;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .page-btn {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            background-color: var(--white-color);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .page-btn:hover:not(:disabled) {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .page-btn:disabled {
+            background-color: var(--bg-color);
+            color: var(--text-tertiary);
+            cursor: not-allowed;
+        }
+        
+        .page-btn.active {
+            background-color: var(--primary-color);
+            color: var(--white-color);
+            border-color: var(--primary-color);
+        }
+        
+        .page-size {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        /* 标签样式 */
+        .tag {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .tag-primary {
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+        }
+        
+        .tag-success {
+            background-color: var(--success-light);
+            color: var(--success-color);
+        }
+        
+        .tag-warning {
+            background-color: var(--warning-light);
+            color: var(--warning-color);
+        }
+        
+        .tag-danger {
+            background-color: var(--danger-light);
+            color: var(--danger-color);
+        }
+        
+        .tag-info {
+            background-color: var(--info-light);
+            color: var(--info-color);
+        }
+        
+        /* 操作按钮样式 */
+        .action-buttons {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .action-btn {
+            padding: 4px 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--white-color);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+        
+        .action-btn:hover {
+            background-color: var(--primary-color);
+            color: var(--white-color);
+            border-color: var(--primary-color);
+        }
+        
+        .action-btn.view {
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .action-btn.edit {
+            color: var(--success-color);
+            border-color: var(--success-color);
+        }
+        
+        .action-btn.delete {
+            color: var(--danger-color);
+            border-color: var(--danger-color);
+        }
+        
+        .action-btn.copy {
+            color: var(--info-color);
+            border-color: var(--info-color);
+        }
+        
+        /* 弹窗样式 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .modal-content {
+            background-color: var(--white-color);
+            padding: 24px;
+            border-radius: 4px;
+            min-width: 600px;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-tertiary);
+        }
+        
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+        
+        /* 表单样式 */
+        .form-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .form-item {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .form-item label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .form-item input,
+        .form-item select,
+        .form-item textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .form-item textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .form-item input:focus,
+        .form-item select:focus,
+        .form-item textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .form-item.required label::after {
+            content: '*';
+            color: var(--danger-color);
+            margin-left: 4px;
+        }
+        
+        .form-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 24px;
+        }
+        
+        /* 确认弹窗 */
+        .confirm-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .confirm-modal .modal-content {
+            min-width: 400px;
+            max-width: 500px;
+        }
+        
+        .modal-body {
+            margin-bottom: 20px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        
+        /* 导入/导出弹窗 */
+        .import-export-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .import-export-modal .modal-content {
+            min-width: 400px;
+            max-width: 500px;
+        }
+        
+        .file-upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 4px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            margin: 20px 0;
+            transition: all 0.3s;
+        }
+        
+        .file-upload-area:hover {
+            border-color: var(--primary-color);
+            background-color: var(--hover-color);
+        }
+        
+        .file-upload-area input {
+            display: none;
+        }
+        
+        .file-upload-icon {
+            font-size: 48px;
+            color: var(--text-tertiary);
+            margin-bottom: 10px;
+        }
+        
+        .file-upload-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .file-info {
+            margin-top: 16px;
+            padding: 8px 12px;
+            background-color: var(--bg-color);
+            border-radius: 4px;
+            display: none;
+        }
+        
+        .file-info.show {
+            display: block;
+        }
+        
+        .file-name {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        
+        .file-size {
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+        
+        .format-list {
+            margin-top: 16px;
+            color: var(--text-tertiary);
+            font-size: 12px;
+        }
+        
+        /* 加载动画 */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+            display: none;
+        }
+        
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+    <script src="../common.js"></script>
+</head>
+<body>
+    <div class="page-content">
+        <!-- 页面头部 -->
+        <div class="page-header">
+            <h1 class="page-title">业务参数配置</h1>
+            <div class="header-actions">
+                <button class="btn btn-primary" id="addParamBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><line x1="12" y1="5" x2="12" y2="19"></line></svg>
+                    新增参数
+                </button>
+                <button class="btn btn-default" id="importBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    导入
+                </button>
+                <button class="btn btn-default" id="exportBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    导出
+                </button>
+                <button class="btn btn-default" id="refreshBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                    刷新
+                </button>
+            </div>
+        </div>
+        
+        <!-- 搜索条件区域 -->
+        <div class="search-section">
+            <div class="search-row">
+                <div class="search-item">
+                    <label for="paramKeyInput">参数键</label>
+                    <input type="text" id="paramKeyInput" placeholder="请输入参数键">
+                </div>
+                <div class="search-item">
+                    <label for="paramNameInput">参数名称</label>
+                    <input type="text" id="paramNameInput" placeholder="请输入参数名称">
+                </div>
+                <div class="search-item">
+                    <label for="paramTypeSelect">参数类型</label>
+                    <select id="paramTypeSelect">
+                        <option value="">全部类型</option>
+                        <option value="string">字符串</option>
+                        <option value="number">数字</option>
+                        <option value="boolean">布尔值</option>
+                        <option value="array">数组</option>
+                        <option value="object">对象</option>
+                        <option value="date">日期</option>
+                    </select>
+                </div>
+                <div class="search-item">
+                    <label for="statusSelect">状态</label>
+                    <select id="statusSelect">
+                        <option value="">全部状态</option>
+                        <option value="1">启用</option>
+                        <option value="2">禁用</option>
+                    </select>
+                </div>
+                <div class="search-item" style="min-width: auto;">
+                    <button class="btn btn-primary" id="searchBtn">查询</button>
+                    <button class="btn btn-default" id="resetBtn" style="margin-left: 8px;">重置</button>
+                </div>
+            </div>
+            <div class="search-row" style="margin-top: 16px;">
+                <div class="search-item">
+                    <label for="businessModuleSelect">业务模块</label>
+                    <select id="businessModuleSelect">
+                        <option value="">全部模块</option>
+                        <option value="order">订单模块</option>
+                        <option value="product">产品模块</option>
+                        <option value="customer">客户模块</option>
+                        <option value="finance">财务模块</option>
+                        <option value="logistics">物流模块</option>
+                        <option value="marketing">营销模块</option>
+                        <option value="system">系统模块</option>
+                    </select>
+                </div>
+                <div class="search-item">
+                    <label for="paramLevelSelect">参数级别</label>
+                    <select id="paramLevelSelect">
+                        <option value="">全部级别</option>
+                        <option value="1">系统级</option>
+                        <option value="2">业务级</option>
+                        <option value="3">模块级</option>
+                        <option value="4">功能级</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 参数列表 -->
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>参数键</th>
+                        <th>参数名称</th>
+                        <th>参数值</th>
+                        <th>参数类型</th>
+                        <th>业务模块</th>
+                        <th>参数级别</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="paramTableBody">
+                    <!-- 参数列表将通过JavaScript动态生成 -->
+                </tbody>
+            </table>
+            
+            <!-- 分页控件 -->
+            <div class="pagination">
+                <div class="page-info">共 <span id="totalCount">0</span> 条记录</div>
+                <button class="page-btn" id="prevPage" disabled>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                </button>
+                <span class="page-btn active" id="page1">1</span>
+                <button class="page-btn" id="nextPage" disabled>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+                <span>每页显示</span>
+                <select class="page-size" id="pageSizeSelect">
+                    <option value="10">10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+                <span>条</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 新增/编辑参数弹窗 -->
+    <div class="modal" id="paramModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span id="modalTitle">新增业务参数</span>
+                <button class="modal-close" id="closeParamModal">×</button>
+            </div>
+            <form id="paramForm">
+                <div class="form-row">
+                    <div class="form-item required">
+                        <label for="formParamKey">参数键</label>
+                        <input type="text" id="formParamKey" placeholder="请输入参数键">
+                    </div>
+                    <div class="form-item required">
+                        <label for="formParamName">参数名称</label>
+                        <input type="text" id="formParamName" placeholder="请输入参数名称">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-item required">
+                        <label for="formParamType">参数类型</label>
+                        <select id="formParamType">
+                            <option value="">请选择参数类型</option>
+                            <option value="string">字符串</option>
+                            <option value="number">数字</option>
+                            <option value="boolean">布尔值</option>
+                            <option value="array">数组</option>
+                            <option value="object">对象</option>
+                            <option value="date">日期</option>
+                        </select>
+                    </div>
+                    <div class="form-item required">
+                        <label for="formBusinessModule">业务模块</label>
+                        <select id="formBusinessModule">
+                            <option value="">请选择业务模块</option>
+                            <option value="order">订单模块</option>
+                            <option value="product">产品模块</option>
+                            <option value="customer">客户模块</option>
+                            <option value="finance">财务模块</option>
+                            <option value="logistics">物流模块</option>
+                            <option value="marketing">营销模块</option>
+                            <option value="system">系统模块</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-item required">
+                        <label for="formParamLevel">参数级别</label>
+                        <select id="formParamLevel">
+                            <option value="">请选择参数级别</option>
+                            <option value="1">系统级</option>
+                            <option value="2">业务级</option>
+                            <option value="3">模块级</option>
+                            <option value="4">功能级</option>
+                        </select>
+                    </div>
+                    <div class="form-item required">
+                        <label for="formStatus">状态</label>
+                        <select id="formStatus">
+                            <option value="1">启用</option>
+                            <option value="2">禁用</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-item required">
+                        <label for="formParamValue">参数值</label>
+                        <textarea id="formParamValue" placeholder="请输入参数值"></textarea>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-item">
+                        <label for="formDescription">参数描述</label>
+                        <textarea id="formDescription" placeholder="请输入参数描述"></textarea>
+                    </div>
+                </div>
+                <div class="form-footer">
+                    <button type="button" class="btn btn-default" id="cancelFormBtn">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 确认弹窗 -->
+    <div class="confirm-modal" id="confirmModal">
+        <div class="modal-content">
+            <div class="modal-header" id="confirmTitle">确认操作</div>
+            <div class="modal-body" id="confirmMessage">请确认是否执行此操作</div>
+            <div class="form-footer">
+                <button class="btn btn-default" id="cancelConfirmBtn">取消</button>
+                <button class="btn btn-primary" id="submitConfirmBtn">确认</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 导入弹窗 -->
+    <div class="import-export-modal" id="importModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>导入业务参数</span>
+                <button class="modal-close" id="closeImportModal">×</button>
+            </div>
+            <div class="modal-body">
+                <p>请选择要导入的业务参数文件，支持Excel、CSV格式</p>
+                <div class="file-upload-area" id="fileUploadArea">
+                    <input type="file" id="fileInput" accept=".xlsx,.csv">
+                    <div class="file-upload-icon">📁</div>
+                    <div class="file-upload-text">点击上传或拖拽文件至此区域</div>
+                </div>
+                <div class="file-info" id="fileInfo">
+                    <div class="file-name" id="fileName">未选择文件</div>
+                    <div class="file-size" id="fileSize"></div>
+                </div>
+                <div class="format-list">
+                    <p>支持的文件格式：.xlsx, .csv</p>
+                    <p>推荐使用<a href="#" id="downloadTemplate">下载模板</a>进行填写</p>
+                </div>
+            </div>
+            <div class="form-footer">
+                <button class="btn btn-default" id="cancelImportBtn">取消</button>
+                <button class="btn btn-primary" id="confirmImportBtn" disabled>确认导入</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 导出弹窗 -->
+    <div class="import-export-modal" id="exportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>导出业务参数</span>
+                <button class="modal-close" id="closeExportModal">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-item required">
+                        <label for="exportFormat">导出格式</label>
+                        <select id="exportFormat">
+                            <option value="excel">Excel (.xlsx)</option>
+                            <option value="csv">CSV (.csv)</option>
+                            <option value="json">JSON (.json)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-item required">
+                        <label>导出范围</label>
+                        <label style="display: block; margin-top: 8px;"><input type="radio" name="exportRange" value="current" checked> 当前页</label>
+                        <label style="display: block;"><input type="radio" name="exportRange" value="all"> 全部数据</label>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-item">
+                        <label for="exportIncludes">包含字段</label>
+                        <label style="display: block; margin-top: 8px;"><input type="checkbox" name="exportFields" value="paramKey" checked> 参数键</label>
+                        <label style="display: block;"><input type="checkbox" name="exportFields" value="paramName" checked> 参数名称</label>
+                        <label style="display: block;"><input type="checkbox" name="exportFields" value="paramValue" checked> 参数值</label>
+                        <label style="display: block;"><input type="checkbox" name="exportFields" value="paramType" checked> 参数类型</label>
+                        <label style="display: block;"><input type="checkbox" name="exportFields" value="businessModule" checked> 业务模块</label>
+                        <label style="display: block;"><input type="checkbox" name="exportFields" value="paramLevel" checked> 参数级别</label>
+                        <label style="display: block;"><input type="checkbox" name="exportFields" value="status" checked> 状态</label>
+                        <label style="display: block;"><input type="checkbox" name="exportFields" value="description"> 描述</label>
+                    </div>
+                </div>
+            </div>
+            <div class="form-footer">
+                <button class="btn btn-default" id="cancelExportBtn">取消</button>
+                <button class="btn btn-primary" id="confirmExportBtn">确认导出</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 加载动画 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 按钮元素
+            const addParamBtn = document.getElementById('addParamBtn');
+            const importBtn = document.getElementById('importBtn');
+            const exportBtn = document.getElementById('exportBtn');
+            const refreshBtn = document.getElementById('refreshBtn');
+            const searchBtn = document.getElementById('searchBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const prevPage = document.getElementById('prevPage');
+            const nextPage = document.getElementById('nextPage');
+            const pageSizeSelect = document.getElementById('pageSizeSelect');
+            
+            // 弹窗元素
+            const paramModal = document.getElementById('paramModal');
+            const closeParamModal = document.getElementById('closeParamModal');
+            const cancelFormBtn = document.getElementById('cancelFormBtn');
+            const paramForm = document.getElementById('paramForm');
+            const modalTitle = document.getElementById('modalTitle');
+            
+            // 确认弹窗元素
+            const confirmModal = document.getElementById('confirmModal');
+            const cancelConfirmBtn = document.getElementById('cancelConfirmBtn');
+            const submitConfirmBtn = document.getElementById('submitConfirmBtn');
+            const confirmTitle = document.getElementById('confirmTitle');
+            const confirmMessage = document.getElementById('confirmMessage');
+            
+            // 导入弹窗元素
+            const importModal = document.getElementById('importModal');
+            const closeImportModal = document.getElementById('closeImportModal');
+            const cancelImportBtn = document.getElementById('cancelImportBtn');
+            const confirmImportBtn = document.getElementById('confirmImportBtn');
+            const fileUploadArea = document.getElementById('fileUploadArea');
+            const fileInput = document.getElementById('fileInput');
+            const fileInfo = document.getElementById('fileInfo');
+            const fileName = document.getElementById('fileName');
+            const fileSize = document.getElementById('fileSize');
+            const downloadTemplate = document.getElementById('downloadTemplate');
+            
+            // 导出弹窗元素
+            const exportModal = document.getElementById('exportModal');
+            const closeExportModal = document.getElementById('closeExportModal');
+            const cancelExportBtn = document.getElementById('cancelExportBtn');
+            const confirmExportBtn = document.getElementById('confirmExportBtn');
+            const exportFormat = document.getElementById('exportFormat');
+            const exportRangeRadios = document.getElementsByName('exportRange');
+            const exportFieldsCheckboxes = document.getElementsByName('exportFields');
+            
+            // 加载动画元素
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            
+            // 表格元素
+            const paramTableBody = document.getElementById('paramTableBody');
+            const totalCount = document.getElementById('totalCount');
+            
+            // 搜索元素
+            const paramKeyInput = document.getElementById('paramKeyInput');
+            const paramNameInput = document.getElementById('paramNameInput');
+            const paramTypeSelect = document.getElementById('paramTypeSelect');
+            const statusSelect = document.getElementById('statusSelect');
+            const businessModuleSelect = document.getElementById('businessModuleSelect');
+            const paramLevelSelect = document.getElementById('paramLevelSelect');
+            
+            // 表单元素
+            const formParamKey = document.getElementById('formParamKey');
+            const formParamName = document.getElementById('formParamName');
+            const formParamType = document.getElementById('formParamType');
+            const formBusinessModule = document.getElementById('formBusinessModule');
+            const formParamLevel = document.getElementById('formParamLevel');
+            const formStatus = document.getElementById('formStatus');
+            const formParamValue = document.getElementById('formParamValue');
+            const formDescription = document.getElementById('formDescription');
+            
+            // 分页和数据状态
+            let currentPage = 1;
+            let pageSize = 10;
+            let params = [];
+            let currentParamId = null;
+            let currentAction = null;
+            
+            // 模拟数据 - 业务参数
+            const generateMockParams = () => {
+                const mockParams = [
+                    { id: 1, paramKey: 'ORDER_MAX_ITEMS', paramName: '订单最大商品数量', paramValue: '100', paramType: 'number', paramTypeName: '数字', businessModule: 'order', businessModuleName: '订单模块', paramLevel: 2, paramLevelName: '业务级', status: 1, description: '单个订单允许包含的最大商品数量' },
+                    { id: 2, paramKey: 'ORDER_TIMEOUT_MINUTES', paramName: '订单超时分钟数', paramValue: '30', paramType: 'number', paramTypeName: '数字', businessModule: 'order', businessModuleName: '订单模块', paramLevel: 2, paramLevelName: '业务级', status: 1, description: '订单创建后未支付的超时时间（分钟）' },
+                    { id: 3, paramKey: 'PAYMENT_WAY_ENABLED', paramName: '支付方式启用配置', paramValue: '{"wechat": true, "alipay": true, "card": true, "cash": false}', paramType: 'object', paramTypeName: '对象', businessModule: 'order', businessModuleName: '订单模块', paramLevel: 2, paramLevelName: '业务级', status: 1, description: '各支付方式的启用状态配置' },
+                    { id: 4, paramKey: 'PRODUCT_CATEGORY_LIST', paramName: '产品分类列表', paramValue: '["电子设备", "家居用品", "服装配饰", "食品饮料", "图书文具"]', paramType: 'array', paramTypeName: '数组', businessModule: 'product', businessModuleName: '产品模块', paramLevel: 3, paramLevelName: '模块级', status: 1, description: '系统支持的产品分类列表' },
+                    { id: 5, paramKey: 'STOCK_LOW_THRESHOLD', paramName: '库存预警阈值', paramValue: '10', paramType: 'number', paramTypeName: '数字', businessModule: 'product', businessModuleName: '产品模块', paramLevel: 3, paramLevelName: '模块级', status: 1, description: '库存低于此值时触发预警' },
+                    { id: 6, paramKey: 'CUSTOMER_LEVEL_RULES', paramName: '客户等级规则', paramValue: '{"vip": {"minAmount": 10000, "discount": 0.9}, "svip": {"minAmount": 50000, "discount": 0.85}}', paramType: 'object', paramTypeName: '对象', businessModule: 'customer', businessModuleName: '客户模块', paramLevel: 2, paramLevelName: '业务级', status: 1, description: '客户等级划分规则及对应折扣' },
+                    { id: 7, paramKey: 'FINANCE_REPORT_TIME', paramName: '财务报表生成时间', paramValue: '00:30:00', paramType: 'string', paramTypeName: '字符串', businessModule: 'finance', businessModuleName: '财务模块', paramLevel: 2, paramLevelName: '业务级', status: 1, description: '每日财务报表自动生成时间' },
+                    { id: 8, paramKey: 'LOGISTICS_COMPANY_LIST', paramName: '物流公司列表', paramValue: '["顺丰速运", "京东物流", "中通快递", "圆通快递", "申通快递", "韵达快递", "邮政EMS"]', paramType: 'array', paramTypeName: '数组', businessModule: 'logistics', businessModuleName: '物流模块', paramLevel: 3, paramLevelName: '模块级', status: 1, description: '系统支持的物流公司列表' },
+                    { id: 9, paramKey: 'MARKETING_ACTIVITY_ENABLED', paramName: '营销活动功能开关', paramValue: 'true', paramType: 'boolean', paramTypeName: '布尔值', businessModule: 'marketing', businessModuleName: '营销模块', paramLevel: 1, paramLevelName: '系统级', status: 1, description: '控制是否启用营销活动功能' },
+                    { id: 10, paramKey: 'SYSTEM_NAME', paramName: '系统名称', paramValue: '企业资源管理系统', paramType: 'string', paramTypeName: '字符串', businessModule: 'system', businessModuleName: '系统模块', paramLevel: 1, paramLevelName: '系统级', status: 1, description: '系统显示名称' },
+                    { id: 11, paramKey: 'SYSTEM_VERSION', paramName: '系统版本号', paramValue: 'v2.3.5', paramType: 'string', paramTypeName: '字符串', businessModule: 'system', businessModuleName: '系统模块', paramLevel: 1, paramLevelName: '系统级', status: 1, description: '当前系统版本号' },
+                    { id: 12, paramKey: 'DATA_CACHE_EXPIRE_MINUTES', paramName: '数据缓存过期时间', paramValue: '15', paramType: 'number', paramTypeName: '数字', businessModule: 'system', businessModuleName: '系统模块', paramLevel: 1, paramLevelName: '系统级', status: 1, description: '系统数据缓存的过期时间（分钟）' },
+                    { id: 13, paramKey: 'MAX_UPLOAD_SIZE_MB', paramName: '最大上传文件大小', paramValue: '50', paramType: 'number', paramTypeName: '数字', businessModule: 'system', businessModuleName: '系统模块', paramLevel: 1, paramLevelName: '系统级', status: 1, description: '系统允许上传的最大文件大小（MB）' },
+                    { id: 14, paramKey: 'LOG_RETENTION_DAYS', paramName: '日志保留天数', paramValue: '90', paramType: 'number', paramTypeName: '数字', businessModule: 'system', businessModuleName: '系统模块', paramLevel: 1, paramLevelName: '系统级', status: 1, description: '系统日志保留的天数' },
+                    { id: 15, paramKey: 'DEFAULT_CURRENCY', paramName: '默认货币', paramValue: 'CNY', paramType: 'string', paramTypeName: '字符串', businessModule: 'finance', businessModuleName: '财务模块', paramLevel: 2, paramLevelName: '业务级', status: 1, description: '系统默认货币类型' },
+                    { id: 16, paramKey: 'ENABLE_BATCH_OPERATION', paramName: '启用批量操作', paramValue: 'true', paramType: 'boolean', paramTypeName: '布尔值', businessModule: 'system', businessModuleName: '系统模块', paramLevel: 1, paramLevelName: '系统级', status: 1, description: '是否启用批量操作功能' },
+                    { id: 17, paramKey: 'AUTO_BACKUP_ENABLED', paramName: '自动备份功能', paramValue: 'true', paramType: 'boolean', paramTypeName: '布尔值', businessModule: 'system', businessModuleName: '系统模块', paramLevel: 1, paramLevelName: '系统级', status: 1, description: '是否启用数据自动备份' },
+                    { id: 18, paramKey: 'BACKUP_TIME', paramName: '备份执行时间', paramValue: '02:00:00', paramType: 'string', paramTypeName: '字符串', businessModule: 'system', businessModuleName: '系统模块', paramLevel: 1, paramLevelName: '系统级', status: 1, description: '数据自动备份的执行时间' },
+                    { id: 19, paramKey: 'BACKUP_RETAIN_DAYS', paramName: '备份保留天数', paramValue: '7', paramType: 'number', paramTypeName: '数字', businessModule: 'system', businessModuleName: '系统模块', paramLevel: 1, paramLevelName: '系统级', status: 1, description: '数据备份文件保留的天数' },
+                    { id: 20, paramKey: 'API_REQUEST_TIMEOUT', paramName: 'API请求超时时间', paramValue: '30', paramType: 'number', paramTypeName: '数字', businessModule: 'system', businessModuleName: '系统模块', paramLevel: 1, paramLevelName: '系统级', status: 1, description: 'API请求的超时时间（秒）' }
+                ];
+                
+                return mockParams;
+            };
+            
+            // 初始化函数
+            function init() {
+                // 绑定按钮事件
+                addParamBtn.addEventListener('click', showAddParamModal);
+                importBtn.addEventListener('click', showImportModal);
+                exportBtn.addEventListener('click', showExportModal);
+                refreshBtn.addEventListener('click', refreshData);
+                searchBtn.addEventListener('click', searchParams);
+                resetBtn.addEventListener('click', resetSearch);
+                
+                // 绑定分页事件
+                prevPage.addEventListener('click', goToPrevPage);
+                nextPage.addEventListener('click', goToNextPage);
+                pageSizeSelect.addEventListener('change', changePageSize);
+                
+                // 绑定弹窗事件
+                closeParamModal.addEventListener('click', hideParamModal);
+                cancelFormBtn.addEventListener('click', hideParamModal);
+                paramForm.addEventListener('submit', handleFormSubmit);
+                
+                // 绑定确认弹窗事件
+                cancelConfirmBtn.addEventListener('click', hideConfirmModal);
+                submitConfirmBtn.addEventListener('click', handleConfirmSubmit);
+                
+                // 绑定导入弹窗事件
+                closeImportModal.addEventListener('click', hideImportModal);
+                cancelImportBtn.addEventListener('click', hideImportModal);
+                confirmImportBtn.addEventListener('click', handleImport);
+                fileUploadArea.addEventListener('click', () => fileInput.click());
+                fileInput.addEventListener('change', handleFileSelect);
+                downloadTemplate.addEventListener('click', downloadTemplateFile);
+                
+                // 绑定导出弹窗事件
+                closeExportModal.addEventListener('click', hideExportModal);
+                cancelExportBtn.addEventListener('click', hideExportModal);
+                confirmExportBtn.addEventListener('click', handleExport);
+                
+                // 加载初始数据
+                loadData();
+            }
+            
+            // 加载数据
+            function loadData() {
+                // 显示加载动画
+                loadingOverlay.style.display = 'flex';
+                
+                // 模拟数据加载延迟
+                setTimeout(() => {
+                    params = generateMockParams();
+                    
+                    // 初始化搜索条件
+                    resetSearch();
+                    
+                    // 渲染表格
+                    renderTable();
+                    
+                    // 隐藏加载动画
+                    loadingOverlay.style.display = 'none';
+                }, 500);
+            }
+            
+            // 渲染表格
+            function renderTable() {
+                // 清空表格
+                paramTableBody.innerHTML = '';
+                
+                // 应用搜索条件
+                const filteredParams = applySearchFilters(params);
+                
+                // 计算分页
+                const startIndex = (currentPage - 1) * pageSize;
+                const endIndex = startIndex + pageSize;
+                const paginatedParams = filteredParams.slice(startIndex, endIndex);
+                const totalPages = Math.ceil(filteredParams.length / pageSize);
+                
+                // 更新总数
+                totalCount.textContent = filteredParams.length;
+                
+                // 更新分页按钮状态
+                prevPage.disabled = currentPage === 1;
+                nextPage.disabled = currentPage >= totalPages;
+                
+                // 渲染参数数据
+                if (paginatedParams.length === 0) {
+                    const emptyRow = document.createElement('tr');
+                    emptyRow.innerHTML = `<td colspan="8" style="text-align: center; padding: 40px;">暂无数据</td>`;
+                    paramTableBody.appendChild(emptyRow);
+                } else {
+                    paginatedParams.forEach(param => {
+                        const row = document.createElement('tr');
+                        
+                        // 状态标签
+                        const statusTag = param.status === 1 
+                            ? `<span class="tag tag-success">启用</span>` 
+                            : `<span class="tag tag-warning">禁用</span>`;
+                        
+                        // 参数类型标签
+                        let typeTagClass = 'tag-primary';
+                        switch (param.paramType) {
+                            case 'string': typeTagClass = 'tag-primary'; break;
+                            case 'number': typeTagClass = 'tag-info'; break;
+                            case 'boolean': typeTagClass = 'tag-success'; break;
+                            case 'array': typeTagClass = 'tag-warning'; break;
+                            case 'object': typeTagClass = 'tag-danger'; break;
+                            case 'date': typeTagClass = 'tag-info'; break;
+                        }
+                        
+                        // 操作按钮
+                        const actions = `
+                            <div class="action-buttons">
+                                <button class="action-btn view" data-id="${param.id}">查看</button>
+                                <button class="action-btn edit" data-id="${param.id}">编辑</button>
+                                <button class="action-btn delete" data-id="${param.id}">删除</button>
+                                <button class="action-btn copy" data-id="${param.id}">复制</button>
+                            </div>
+                        `;
+                        
+                        // 格式化参数值（长值截断）
+                        let displayValue = param.paramValue;
+                        if (displayValue.length > 30) {
+                            displayValue = displayValue.substring(0, 30) + '...';
+                        }
+                        
+                        row.innerHTML = `
+                            <td>${param.paramKey}</td>
+                            <td>${param.paramName}</td>
+                            <td>${displayValue}</td>
+                            <td><span class="tag ${typeTagClass}">${param.paramTypeName}</span></td>
+                            <td>${param.businessModuleName}</td>
+                            <td>${param.paramLevelName}</td>
+                            <td>${statusTag}</td>
+                            <td>${actions}</td>
+                        `;
+                        
+                        paramTableBody.appendChild(row);
+                    });
+                }
+                
+                // 绑定操作按钮事件
+                document.querySelectorAll('.action-btn.view').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const paramId = parseInt(this.getAttribute('data-id'));
+                        showParamDetail(paramId);
+                    });
+                });
+                
+                document.querySelectorAll('.action-btn.edit').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const paramId = parseInt(this.getAttribute('data-id'));
+                        showEditParamModal(paramId);
+                    });
+                });
+                
+                document.querySelectorAll('.action-btn.delete').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const paramId = parseInt(this.getAttribute('data-id'));
+                        showDeleteConfirm(paramId);
+                    });
+                });
+                
+                document.querySelectorAll('.action-btn.copy').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const paramId = parseInt(this.getAttribute('data-id'));
+                        copyParam(paramId);
+                    });
+                });
+            }
+            
+            // 应用搜索条件
+            function applySearchFilters(data) {
+                let filtered = [...data];
+                
+                // 参数键搜索
+                const paramKey = paramKeyInput.value.trim().toLowerCase();
+                if (paramKey) {
+                    filtered = filtered.filter(param => param.paramKey.toLowerCase().includes(paramKey));
+                }
+                
+                // 参数名称搜索
+                const paramName = paramNameInput.value.trim().toLowerCase();
+                if (paramName) {
+                    filtered = filtered.filter(param => param.paramName.toLowerCase().includes(paramName));
+                }
+                
+                // 参数类型过滤
+                const paramType = paramTypeSelect.value;
+                if (paramType) {
+                    filtered = filtered.filter(param => param.paramType === paramType);
+                }
+                
+                // 状态过滤
+                const status = statusSelect.value;
+                if (status) {
+                    filtered = filtered.filter(param => param.status.toString() === status);
+                }
+                
+                // 业务模块过滤
+                const businessModule = businessModuleSelect.value;
+                if (businessModule) {
+                    filtered = filtered.filter(param => param.businessModule === businessModule);
+                }
+                
+                // 参数级别过滤
+                const paramLevel = paramLevelSelect.value;
+                if (paramLevel) {
+                    filtered = filtered.filter(param => param.paramLevel.toString() === paramLevel);
+                }
+                
+                return filtered;
+            }
+            
+            // 显示新增参数弹窗
+            function showAddParamModal() {
+                modalTitle.textContent = '新增业务参数';
+                currentParamId = null;
+                currentAction = 'add';
+                
+                // 清空表单
+                paramForm.reset();
+                formStatus.value = '1'; // 默认启用
+                
+                // 显示弹窗
+                paramModal.style.display = 'flex';
+            }
+            
+            // 显示编辑参数弹窗
+            function showEditParamModal(paramId) {
+                modalTitle.textContent = '编辑业务参数';
+                currentParamId = paramId;
+                currentAction = 'edit';
+                
+                // 查找参数数据
+                const param = params.find(p => p.id === paramId);
+                if (param) {
+                    // 填充表单
+                    formParamKey.value = param.paramKey;
+                    formParamName.value = param.paramName;
+                    formParamType.value = param.paramType;
+                    formBusinessModule.value = param.businessModule;
+                    formParamLevel.value = param.paramLevel;
+                    formStatus.value = param.status;
+                    formParamValue.value = param.paramValue;
+                    formDescription.value = param.description || '';
+                }
+                
+                // 显示弹窗
+                paramModal.style.display = 'flex';
+            }
+            
+            // 显示参数详情
+            function showParamDetail(paramId) {
+                modalTitle.textContent = '业务参数详情';
+                currentParamId = paramId;
+                currentAction = 'view';
+                
+                // 查找参数数据
+                const param = params.find(p => p.id === paramId);
+                if (param) {
+                    // 填充表单
+                    formParamKey.value = param.paramKey;
+                    formParamName.value = param.paramName;
+                    formParamType.value = param.paramType;
+                    formBusinessModule.value = param.businessModule;
+                    formParamLevel.value = param.paramLevel;
+                    formStatus.value = param.status;
+                    formParamValue.value = param.paramValue;
+                    formDescription.value = param.description || '';
+                    
+                    // 禁用表单元素
+                    formParamKey.disabled = true;
+                    formParamName.disabled = true;
+                    formParamType.disabled = true;
+                    formBusinessModule.disabled = true;
+                    formParamLevel.disabled = true;
+                    formStatus.disabled = true;
+                    formParamValue.disabled = true;
+                    formDescription.disabled = true;
+                    
+                    // 隐藏保存按钮
+                    paramForm.querySelector('button[type="submit"]').style.display = 'none';
+                }
+                
+                // 显示弹窗
+                paramModal.style.display = 'flex';
+            }
+            
+            // 隐藏参数弹窗
+            function hideParamModal() {
+                paramModal.style.display = 'none';
+                
+                // 重置表单状态
+                formParamKey.disabled = false;
+                formParamName.disabled = false;
+                formParamType.disabled = false;
+                formBusinessModule.disabled = false;
+                formParamLevel.disabled = false;
+                formStatus.disabled = false;
+                formParamValue.disabled = false;
+                formDescription.disabled = false;
+                
+                // 显示保存按钮
+                paramForm.querySelector('button[type="submit"]').style.display = 'inline-block';
+            }
+            
+            // 处理表单提交
+            function handleFormSubmit(e) {
+                e.preventDefault();
+                
+                // 表单验证
+                if (!validateForm()) {
+                    return;
+                }
+                
+                // 获取表单数据
+                const formData = {
+                    paramKey: formParamKey.value.trim(),
+                    paramName: formParamName.value.trim(),
+                    paramType: formParamType.value,
+                    paramTypeName: formParamType.options[formParamType.selectedIndex].text,
+                    businessModule: formBusinessModule.value,
+                    businessModuleName: formBusinessModule.options[formBusinessModule.selectedIndex].text,
+                    paramLevel: parseInt(formParamLevel.value),
+                    paramLevelName: formParamLevel.options[formParamLevel.selectedIndex].text,
+                    status: parseInt(formStatus.value),
+                    paramValue: formParamValue.value.trim(),
+                    description: formDescription.value.trim()
+                };
+                
+                if (currentAction === 'add') {
+                    // 新增参数
+                    const newParam = {
+                        ...formData,
+                        id: Date.now() // 模拟ID生成
+                    };
+                    params.unshift(newParam);
+                    showNotification('新增业务参数成功');
+                } else if (currentAction === 'edit') {
+                    // 编辑参数
+                    const paramIndex = params.findIndex(p => p.id === currentParamId);
+                    if (paramIndex !== -1) {
+                        params[paramIndex] = {
+                            ...params[paramIndex],
+                            ...formData
+                        };
+                        showNotification('编辑业务参数成功');
+                    }
+                }
+                
+                // 隐藏弹窗
+                hideParamModal();
+                
+                // 重新渲染表格
+                renderTable();
+            }
+            
+            // 表单验证
+            function validateForm() {
+                let isValid = true;
+                let errorMessage = '';
+                
+                // 验证参数键
+                if (!formParamKey.value.trim()) {
+                    isValid = false;
+                    errorMessage = '请输入参数键';
+                }
+                // 验证参数名称
+                else if (!formParamName.value.trim()) {
+                    isValid = false;
+                    errorMessage = '请输入参数名称';
+                }
+                // 验证参数类型
+                else if (!formParamType.value) {
+                    isValid = false;
+                    errorMessage = '请选择参数类型';
+                }
+                // 验证业务模块
+                else if (!formBusinessModule.value) {
+                    isValid = false;
+                    errorMessage = '请选择业务模块';
+                }
+                // 验证参数级别
+                else if (!formParamLevel.value) {
+                    isValid = false;
+                    errorMessage = '请选择参数级别';
+                }
+                // 验证参数值
+                else if (!formParamValue.value.trim()) {
+                    isValid = false;
+                    errorMessage = '请输入参数值';
+                }
+                // 验证参数值格式
+                else if (formParamType.value === 'number' && isNaN(parseFloat(formParamValue.value.trim()))) {
+                    isValid = false;
+                    errorMessage = '数字类型参数值必须为有效数字';
+                }
+                else if (formParamType.value === 'boolean' && !['true', 'false'].includes(formParamValue.value.trim().toLowerCase())) {
+                    isValid = false;
+                    errorMessage = '布尔类型参数值必须为true或false';
+                }
+                else if (formParamType.value === 'array') {
+                    try {
+                        JSON.parse(formParamValue.value.trim());
+                    } catch (e) {
+                        isValid = false;
+                        errorMessage = '数组类型参数值必须为有效的JSON数组格式';
+                    }
+                }
+                else if (formParamType.value === 'object') {
+                    try {
+                        JSON.parse(formParamValue.value.trim());
+                    } catch (e) {
+                        isValid = false;
+                        errorMessage = '对象类型参数值必须为有效的JSON对象格式';
+                    }
+                }
+                
+                // 显示错误提示
+                if (!isValid) {
+                    showNotification(errorMessage, 'error');
+                }
+                
+                return isValid;
+            }
+            
+            // 显示删除确认
+            function showDeleteConfirm(paramId) {
+                confirmTitle.textContent = '删除业务参数';
+                confirmMessage.textContent = '确定要删除该业务参数吗？删除后将无法恢复。';
+                currentParamId = paramId;
+                currentAction = 'delete';
+                
+                confirmModal.style.display = 'flex';
+            }
+            
+            // 隐藏确认弹窗
+            function hideConfirmModal() {
+                confirmModal.style.display = 'none';
+            }
+            
+            // 处理确认操作
+            function handleConfirmSubmit() {
+                if (currentAction === 'delete') {
+                    // 删除参数
+                    const paramIndex = params.findIndex(p => p.id === currentParamId);
+                    if (paramIndex !== -1) {
+                        params.splice(paramIndex, 1);
+                        showNotification('删除业务参数成功');
+                        
+                        // 重新渲染表格
+                        renderTable();
+                    }
+                }
+                
+                // 隐藏弹窗
+                hideConfirmModal();
+            }
+            
+            // 复制参数
+            function copyParam(paramId) {
+                // 查找参数数据
+                const param = params.find(p => p.id === paramId);
+                if (param) {
+                    // 显示新增弹窗，并填充复制的数据
+                    modalTitle.textContent = '复制业务参数';
+                    currentParamId = null;
+                    currentAction = 'add';
+                    
+                    // 填充表单（修改参数键和名称，添加copy后缀）
+                    formParamKey.value = `${param.paramKey}_COPY`;
+                    formParamName.value = `${param.paramName}(复制)`;
+                    formParamType.value = param.paramType;
+                    formBusinessModule.value = param.businessModule;
+                    formParamLevel.value = param.paramLevel;
+                    formStatus.value = param.status;
+                    formParamValue.value = param.paramValue;
+                    formDescription.value = param.description || '';
+                    
+                    // 显示弹窗
+                    paramModal.style.display = 'flex';
+                }
+            }
+            
+            // 显示导入弹窗
+            function showImportModal() {
+                // 重置文件选择
+                fileInput.value = '';
+                fileInfo.classList.remove('show');
+                fileName.textContent = '未选择文件';
+                fileSize.textContent = '';
+                confirmImportBtn.disabled = true;
+                
+                // 显示弹窗
+                importModal.style.display = 'flex';
+            }
+            
+            // 隐藏导入弹窗
+            function hideImportModal() {
+                importModal.style.display = 'none';
+            }
+            
+            // 处理文件选择
+            function handleFileSelect() {
+                if (fileInput.files.length > 0) {
+                    const file = fileInput.files[0];
+                    
+                    // 验证文件类型
+                    const validExtensions = ['.xlsx', '.csv'];
+                    const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
+                    
+                    if (!validExtensions.includes(fileExtension)) {
+                        showNotification('请选择Excel或CSV格式的文件', 'error');
+                        fileInput.value = '';
+                        return;
+                    }
+                    
+                    // 验证文件大小（5MB限制）
+                    const maxSize = 5 * 1024 * 1024; // 5MB
+                    if (file.size > maxSize) {
+                        showNotification('文件大小不能超过5MB', 'error');
+                        fileInput.value = '';
+                        return;
+                    }
+                    
+                    // 显示文件信息
+                    fileName.textContent = file.name;
+                    fileSize.textContent = `文件大小: ${(file.size / 1024).toFixed(2)} KB`;
+                    fileInfo.classList.add('show');
+                    confirmImportBtn.disabled = false;
+                }
+            }
+            
+            // 下载模板
+            function downloadTemplateFile(e) {
+                e.preventDefault();
+                // 模拟下载模板文件
+                showNotification('模板文件下载中...');
+                setTimeout(() => {
+                    showNotification('模板文件下载成功');
+                }, 1000);
+            }
+            
+            // 处理导入
+            function handleImport() {
+                // 显示加载动画
+                loadingOverlay.style.display = 'flex';
+                
+                // 模拟导入延迟
+                setTimeout(() => {
+                    // 隐藏弹窗
+                    hideImportModal();
+                    
+                    // 隐藏加载动画
+                    loadingOverlay.style.display = 'none';
+                    
+                    // 显示导入成功通知
+                    showNotification('业务参数导入成功');
+                    
+                    // 刷新数据
+                    loadData();
+                }, 2000);
+            }
+            
+            // 显示导出弹窗
+            function showExportModal() {
+                exportModal.style.display = 'flex';
+            }
+            
+            // 隐藏导出弹窗
+            function hideExportModal() {
+                exportModal.style.display = 'none';
+            }
+            
+            // 处理导出
+            function handleExport() {
+                // 显示加载动画
+                loadingOverlay.style.display = 'flex';
+                
+                // 获取导出配置
+                const format = exportFormat.value;
+                const range = Array.from(exportRangeRadios).find(radio => radio.checked).value;
+                const selectedFields = Array.from(exportFieldsCheckboxes)
+                    .filter(checkbox => checkbox.checked)
+                    .map(checkbox => checkbox.value);
+                
+                // 模拟导出延迟
+                setTimeout(() => {
+                    // 隐藏弹窗
+                    hideExportModal();
+                    
+                    // 隐藏加载动画
+                    loadingOverlay.style.display = 'none';
+                    
+                    // 显示导出成功通知
+                    showNotification(`业务参数导出成功，格式：${format.toUpperCase()}`);
+                }, 1500);
+            }
+            
+            // 搜索参数
+            function searchParams() {
+                currentPage = 1;
+                renderTable();
+            }
+            
+            // 重置搜索条件
+            function resetSearch() {
+                paramKeyInput.value = '';
+                paramNameInput.value = '';
+                paramTypeSelect.value = '';
+                statusSelect.value = '';
+                businessModuleSelect.value = '';
+                paramLevelSelect.value = '';
+                
+                currentPage = 1;
+                renderTable();
+            }
+            
+            // 刷新数据
+            function refreshData() {
+                loadData();
+                showNotification('数据刷新成功');
+            }
+            
+            // 上一页
+            function goToPrevPage() {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderTable();
+                }
+            }
+            
+            // 下一页
+            function goToNextPage() {
+                const filteredParams = applySearchFilters(params);
+                const totalPages = Math.ceil(filteredParams.length / pageSize);
+                
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    renderTable();
+                }
+            }
+            
+            // 更改每页显示数量
+            function changePageSize() {
+                pageSize = parseInt(pageSizeSelect.value);
+                currentPage = 1;
+                renderTable();
+            }
+            
+            // 显示通知
+            function showNotification(message, type = 'success') {
+                // 创建通知元素
+                const notification = document.createElement('div');
+                notification.className = `notification notification-${type}`;
+                notification.textContent = message;
+                
+                // 添加到页面
+                document.body.appendChild(notification);
+                
+                // 显示通知
+                setTimeout(() => {
+                    notification.style.opacity = '1';
+                    notification.style.transform = 'translateY(0)';
+                }, 10);
+                
+                // 3秒后隐藏通知
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    notification.style.transform = 'translateY(-20px)';
+                    
+                    // 移除通知元素
+                    setTimeout(() => {
+                        document.body.removeChild(notification);
+                    }, 300);
+                }, 3000);
+            }
+            
+            // 初始化
+            init();
+        </script>
+    </body>
+</html>

@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统基础管理平台 - 权限管理</title>
+    <link rel="stylesheet" href="../reset.css">
+    <link rel="stylesheet" href="../style.css">
+    <script src="../common.js"></script>
+    <style>
+        /* 权限管理页面特定样式 */
+        .permission-table {
+            background-color: var(--white-color);
+            border-radius: 8px;
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+        }
+        
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .table-header h2 {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin: 0;
+        }
+        
+        .table-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px 24px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        th {
+            font-weight: 500;
+            color: var(--text-secondary);
+            background-color: var(--background-color);
+        }
+        
+        tr:hover {
+            background-color: var(--hover-color);
+        }
+        
+        .permission-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .pagination-info {
+            margin-right: 16px;
+            color: var(--text-secondary);
+        }
+        
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .pagination-button {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--border-color);
+            background-color: var(--white-color);
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+        
+        .pagination-button:hover:not(:disabled) {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .pagination-button:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        
+        .pagination-button.active {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: var(--white-color);
+        }
+        
+        .pagination-size {
+            padding: 4px 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--white-color);
+            color: var(--text-primary);
+        }
+        
+        /* 模态框样式 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .modal-overlay.visible {
+            display: flex;
+        }
+        
+        .modal {
+            background-color: var(--white-color);
+            border-radius: 8px;
+            width: 600px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-tertiary);
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+        
+        .modal-close:hover {
+            background-color: var(--hover-color);
+        }
+        
+        .modal-body {
+            padding: 24px;
+        }
+        
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        
+        /* 表单样式 */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        
+        .form-item {
+            margin-bottom: 16px;
+        }
+        
+        .form-item.full-width {
+            grid-column: span 2;
+        }
+        
+        .form-item label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .form-item input[type="text"],
+        .form-item select,
+        .form-item textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+            color: var(--text-primary);
+            background-color: var(--white-color);
+            transition: border-color 0.3s;
+        }
+        
+        .form-item input:focus,
+        .form-item select:focus,
+        .form-item textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        /* 权限树样式 */
+        .permission-tree {
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 16px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .tree-node {
+            margin-bottom: 8px;
+        }
+        
+        .tree-node-level-0 {
+            font-weight: 500;
+            margin-top: 12px;
+        }
+        
+        .tree-node-level-0:first-child {
+            margin-top: 0;
+        }
+        
+        .tree-node-level-1 {
+            margin-left: 24px;
+        }
+        
+        .tree-node-level-2 {
+            margin-left: 48px;
+        }
+        
+        .tree-node-checkbox {
+            margin-right: 8px;
+        }
+        
+        .tree-node-label {
+            display: flex;
+            align-items: center;
+        }
+        
+        /* 确认对话框样式 */
+        .confirm-dialog {
+            background-color: var(--white-color);
+            border-radius: 8px;
+            width: 400px;
+            max-width: 90%;
+        }
+        
+        .confirm-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 24px;
+        }
+        
+        .confirm-icon.warning {
+            background-color: var(--warning-light);
+            color: var(--warning-color);
+        }
+        
+        .confirm-icon.error {
+            background-color: var(--error-light);
+            color: var(--error-color);
+        }
+        
+        .confirm-message {
+            text-align: center;
+            margin-bottom: 24px;
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <main class="content">
+                <div class="content-header">
+                    <h1 class="page-title">权限管理</h1>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="addRoleBtn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            新增角色
+                        </button>
+                        <button class="btn btn-default" id="importBtn">导入</button>
+                        <button class="btn btn-default" id="exportBtn">导出</button>
+                        <button class="btn btn-default" id="batchDeleteBtn" disabled>批量删除</button>
+                    </div>
+                </div>
+
+                <!-- 工具栏 -->
+                <div class="toolbar">
+                    <div class="search-filter">
+                        <input type="text" class="search-input" placeholder="搜索角色名称..." id="roleSearch">
+                        <select class="filter-select" id="roleStatusFilter">
+                            <option value="all">全部状态</option>
+                            <option value="active">启用</option>
+                            <option value="inactive">禁用</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 角色表格 -->
+                <div class="permission-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>
+                                    <input type="checkbox" id="selectAllCheckbox">
+                                </th>
+                                <th>角色名称</th>
+                                <th>角色描述</th>
+                                <th>用户数量</th>
+                                <th>状态</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr data-id="1">
+                                <td><input type="checkbox" class="role-checkbox"></td>
+                                <td>系统管理员</td>
+                                <td>拥有系统的所有权限，可管理所有功能模块</td>
+                                <td>2</td>
+                                <td><span class="status-badge active">启用</span></td>
+                                <td>2023-06-15 10:30</td>
+                                <td>
+                                    <div class="permission-actions">
+                                        <button class="btn btn-icon edit-btn" title="编辑">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                        </button>
+                                        <button class="btn btn-icon permission-btn" title="分配权限">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                        </button>
+                                        <button class="btn btn-icon disable-btn" title="禁用">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line></svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr data-id="2">
+                                <td><input type="checkbox" class="role-checkbox"></td>
+                                <td>开发人员</td>
+                                <td>负责系统开发相关操作，拥有开发相关权限</td>
+                                <td>5</td>
+                                <td><span class="status-badge active">启用</span></td>
+                                <td>2023-06-16 14:20</td>
+                                <td>
+                                    <div class="permission-actions">
+                                        <button class="btn btn-icon edit-btn" title="编辑">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                        </button>
+                                        <button class="btn btn-icon permission-btn" title="分配权限">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                        </button>
+                                        <button class="btn btn-icon disable-btn" title="禁用">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line></svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr data-id="3">
+                                <td><input type="checkbox" class="role-checkbox"></td>
+                                <td>测试人员</td>
+                                <td>负责系统测试相关操作，拥有测试相关权限</td>
+                                <td>3</td>
+                                <td><span class="status-badge active">启用</span></td>
+                                <td>2023-06-17 09:15</td>
+                                <td>
+                                    <div class="permission-actions">
+                                        <button class="btn btn-icon edit-btn" title="编辑">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                        </button>
+                                        <button class="btn btn-icon permission-btn" title="分配权限">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                        </button>
+                                        <button class="btn btn-icon disable-btn" title="禁用">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line></svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr data-id="4">
+                                <td><input type="checkbox" class="role-checkbox"></td>
+                                <td>市场人员</td>
+                                <td>负责市场相关操作，拥有市场相关权限</td>
+                                <td>4</td>
+                                <td><span class="status-badge active">启用</span></td>
+                                <td>2023-06-18 16:45</td>
+                                <td>
+                                    <div class="permission-actions">
+                                        <button class="btn btn-icon edit-btn" title="编辑">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                        </button>
+                                        <button class="btn btn-icon permission-btn" title="分配权限">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                        </button>
+                                        <button class="btn btn-icon disable-btn" title="禁用">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line></svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr data-id="5">
+                                <td><input type="checkbox" class="role-checkbox"></td>
+                                <td>财务人员</td>
+                                <td>负责财务相关操作，拥有财务相关权限</td>
+                                <td>1</td>
+                                <td><span class="status-badge inactive">禁用</span></td>
+                                <td>2023-06-19 11:30</td>
+                                <td>
+                                    <div class="permission-actions">
+                                        <button class="btn btn-icon edit-btn" title="编辑">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                        </button>
+                                        <button class="btn btn-icon permission-btn" title="分配权限">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                        </button>
+                                        <button class="btn btn-icon enable-btn" title="启用">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="pagination">
+                        <div class="pagination-info">显示 1 到 5，共 8 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-button" disabled>上一页</button>
+                            <button class="pagination-button active">1</button>
+                            <button class="pagination-button">2</button>
+                            <button class="pagination-button">下一页</button>
+                            <select class="pagination-size">
+                                <option value="5">5条/页</option>
+                                <option value="10">10条/页</option>
+                                <option value="20">20条/页</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+    <!-- 新增/编辑角色模态框 -->
+    <div class="modal-overlay" id="roleModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">新增角色</h3>
+                <button class="modal-close" id="closeModalBtn">×</button>
+            </div>
+            <div class="modal-body">
+                <form class="detail-form" id="roleForm">
+                    <div class="form-grid">
+                        <div class="form-item">
+                            <label for="roleName">角色名称 <span class="required">*</span></label>
+                            <input type="text" id="roleName" required>
+                        </div>
+                        <div class="form-item">
+                            <label for="roleStatus">状态 <span class="required">*</span></label>
+                            <select id="roleStatus" required>
+                                <option value="active">启用</option>
+                                <option value="inactive">禁用</option>
+                            </select>
+                        </div>
+                        <div class="form-item full-width">
+                            <label for="roleDescription">角色描述</label>
+                            <textarea id="roleDescription" rows="3"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" id="modalCancelBtn">取消</button>
+                <button type="button" class="btn btn-primary" id="modalSaveBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分配权限模态框 -->
+    <div class="modal-overlay" id="permissionModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">分配权限</h3>
+                <button class="modal-close" id="closePermissionModalBtn">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="permission-tree" id="permissionTree">
+                    <!-- 权限树 -->
+                    <div class="tree-node tree-node-level-0">
+                        <label class="tree-node-label">
+                            <input type="checkbox" class="tree-node-checkbox" data-id="1" data-level="0">
+                            <span>组织架构管理</span>
+                        </label>
+                        <div class="tree-node tree-node-level-1">
+                            <label class="tree-node-label">
+                                <input type="checkbox" class="tree-node-checkbox" data-id="101" data-level="1" data-parent="1">
+                                <span>查看组织架构</span>
+                            </label>
+                        </div>
+                        <div class="tree-node tree-node-level-1">
+                            <label class="tree-node-label">
+                                <input type="checkbox" class="tree-node-checkbox" data-id="102" data-level="1" data-parent="1">
+                                <span>添加组织</span>
+                            </label>
+                        </div>
+                        <div class="tree-node tree-node-level-1">
+                            <label class="tree-node-label">
+                                <input type="checkbox" class="tree-node-checkbox" data-id="103" data-level="1" data-parent="1">
+                                <span>编辑组织</span>
+                            </label>
+                        </div>
+                        <div class="tree-node tree-node-level-1">
+                            <label class="tree-node-label">
+                                <input type="checkbox" class="tree-node-checkbox" data-id="104" data-level="1" data-parent="1">
+                                <span>删除组织</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="tree-node tree-node-level-0">
+                        <label class="tree-node-label">
+                            <input type="checkbox" class="tree-node-checkbox" data-id="2" data-level="0">
+                            <span>用户管理</span>
+                        </label>
+                        <div class="tree-node tree-node-level-1">
+                            <label class="tree-node-label">
+                                <input type="checkbox" class="tree-node-checkbox" data-id="201" data-level="1" data-parent="2">
+                                <span>查看用户</span>
+                            </label>
+                        </div>
+                        <div class="tree-node tree-node-level-1">
+                            <label class="tree-node-label">
+                                <input type="checkbox" class="tree-node-checkbox" data-id="202" data-level="1" data-parent="2">
+                                <span>添加用户</span>
+                            </label>
+                        </div>
+                        <div class="tree-node tree-node-level-1">
+                            <label class="tree-node-label">
+                                <input type="checkbox" class="tree-node-checkbox" data-id="203" data-level="1" data-parent="2">
+                                <span>编辑用户</span>
+                            </label>
+                        </div>
+                        <div class="tree-node tree-node-level-1">
+                            <label class="tree-node-label">
+                                <input type="checkbox" class="tree-node-checkbox" data-id="204" data-level="1" data-parent="2">
+                                <span>删除用户</span>
+                            </label>
+                        </div>
+                        <div class="tree-node tree-node-level-1">
+                            <label class="tree-node-label">
+                                <input type="checkbox" class="tree-node-checkbox" data-id="205" data-level="1" data-parent="2">
+                                <span>重置密码</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="tree-node tree-node-level-0">
+                        <label class="tree-node-label">
+                            <input type="checkbox" class="tree-node-checkbox" data-id="3" data-level="0">
+                            <span>权限管理</span>
+                        </label>
+                        <div class="tree-node tree-node-level-1">
+                            <label class="tree-node-label">
+                                <input type="checkbox" class="tree-node-checkbox" data-id="301" data-level="1" data-parent="3">
+                                <span>查看角色</span>
+                            </label>
+                        </div>
+                        <div class="tree-node tree-node-level-1">
+                            <label class="tree-node-label">
+                                <input type="checkbox" class="tree-node-checkbox" data-id="302" data-level="1" data-parent="3">
+                                <span>添加角色</span>
+                            </label>
+                        </div>
+                        <div class="tree-node tree-node-level-1">
+                            <label class="tree-node-label">
+                                <input type="checkbox" class="tree-node-checkbox" data-id="303" data-level="1" data-parent="3">
+                                <span>编辑角色</span>
+                            </label>
+                        </div>
+                        <div class="tree-node tree-node-level-1">
+                            <label class="tree-node-label">
+                                <input type="checkbox" class="tree-node-checkbox" data-id="304" data-level="1" data-parent="3">
+                                <span>删除角色</span>
+                            </label>
+                        </div>
+                        <div class="tree-node tree-node-level-1">
+                            <label class="tree-node-label">
+                                <input type="checkbox" class="tree-node-checkbox" data-id="305" data-level="1" data-parent="3">
+                                <span>分配权限</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="tree-node tree-node-level-0">
+                        <label class="tree-node-label">
+                            <input type="checkbox" class="tree-node-checkbox" data-id="4" data-level="0">
+                            <span>系统配置管理</span>
+                        </label>
+                        <div class="tree-node tree-node-level-1">
+                            <label class="tree-node-label">
+                                <input type="checkbox" class="tree-node-checkbox" data-id="401" data-level="1" data-parent="4">
+                                <span>查看配置</span>
+                            </label>
+                        </div>
+                        <div class="tree-node tree-node-level-1">
+                            <label class="tree-node-label">
+                                <input type="checkbox" class="tree-node-checkbox" data-id="402" data-level="1" data-parent="4">
+                                <span>修改配置</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="tree-node tree-node-level-0">
+                        <label class="tree-node-label">
+                            <input type="checkbox" class="tree-node-checkbox" data-id="5" data-level="0">
+                            <span>日志管理</span>
+                        </label>
+                        <div class="tree-node tree-node-level-1">
+                            <label class="tree-node-label">
+                                <input type="checkbox" class="tree-node-checkbox" data-id="501" data-level="1" data-parent="5">
+                                <span>查看系统日志</span>
+                            </label>
+                        </div>
+                        <div class="tree-node tree-node-level-1">
+                            <label class="tree-node-label">
+                                <input type="checkbox" class="tree-node-checkbox" data-id="502" data-level="1" data-parent="5">
+                                <span>查看操作日志</span>
+                            </label>
+                        </div>
+                        <div class="tree-node tree-node-level-1">
+                            <label class="tree-node-label">
+                                <input type="checkbox" class="tree-node-checkbox" data-id="503" data-level="1" data-parent="5">
+                                <span>日志导出</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" id="permissionModalCancelBtn">取消</button>
+                <button type="button" class="btn btn-primary" id="permissionModalSaveBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 确认对话框 -->
+    <div class="modal-overlay" id="confirmDialog">
+        <div class="confirm-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title" id="confirmTitle">确认操作</h3>
+                <button class="modal-close" id="closeConfirmBtn">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="confirm-icon warning" id="confirmIcon"></div>
+                <p class="confirm-message" id="confirmMessage">您确定要执行此操作吗？</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" id="confirmCancelBtn">取消</button>
+                <button type="button" class="btn btn-primary" id="confirmOkBtn">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 侧边栏切换
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        
+        sidebarToggle.addEventListener('click', function() {
+            sidebar.classList.toggle('collapsed');
+        });
+        
+        // 菜单点击事件
+        const menuItems = document.querySelectorAll('.menu-item');
+        menuItems.forEach(item => {
+            item.addEventListener('click', function() {
+                // 移除所有active状态
+                menuItems.forEach(i => i.classList.remove('active'));
+                // 添加当前active状态
+                this.classList.add('active');
+                
+                // 根据点击的菜单项跳转到相应页面
+                const menuText = this.querySelector('.menu-text').textContent;
+                switch (menuText) {
+                    case '控制台':
+                        window.location.href = 'dashboard.html';
+                        break;
+                    case '组织架构管理':
+                        window.location.href = 'organization.html';
+                        break;
+                    case '用户管理':
+                        window.location.href = 'user.html';
+                        break;
+                    case '日志管理':
+                        window.location.href = 'log.html';
+                        break;
+                    // 其他菜单项的跳转逻辑
+                }
+            });
+        });
+        
+        // 全选/取消全选
+        const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+        const roleCheckboxes = document.querySelectorAll('.role-checkbox');
+        const batchDeleteBtn = document.getElementById('batchDeleteBtn');
+        
+        selectAllCheckbox.addEventListener('change', function() {
+            const isChecked = this.checked;
+            roleCheckboxes.forEach(checkbox => {
+                checkbox.checked = isChecked;
+            });
+            updateBatchDeleteButton();
+        });
+        
+        roleCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                updateBatchDeleteButton();
+                // 检查是否所有复选框都被选中
+                const allChecked = Array.from(roleCheckboxes).every(cb => cb.checked);
+                selectAllCheckbox.checked = allChecked;
+            });
+        });
+        
+        function updateBatchDeleteButton() {
+            const anyChecked = Array.from(roleCheckboxes).some(checkbox => checkbox.checked);
+            batchDeleteBtn.disabled = !anyChecked;
+        }
+        
+        // 新增角色按钮点击事件
+        document.getElementById('addRoleBtn').addEventListener('click', function() {
+            // 设置模态框标题
+            document.getElementById('modalTitle').textContent = '新增角色';
+            
+            // 重置表单
+            document.getElementById('roleForm').reset();
+            
+            // 显示模态框
+            document.getElementById('roleModal').classList.add('visible');
+        });
+        
+        // 编辑按钮点击事件
+        const editButtons = document.querySelectorAll('.edit-btn');
+        editButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const row = this.closest('tr');
+                const roleId = row.dataset.id;
+                const roleName = row.querySelector('td:nth-child(2)').textContent;
+                const roleDescription = row.querySelector('td:nth-child(3)').textContent;
+                const status = row.querySelector('.status-badge').classList.contains('active') ? 'active' : 'inactive';
+                
+                // 设置模态框标题
+                document.getElementById('modalTitle').textContent = '编辑角色';
+                
+                // 填充表单数据
+                document.getElementById('roleName').value = roleName;
+                document.getElementById('roleDescription').value = roleDescription;
+                document.getElementById('roleStatus').value = status;
+                
+                // 显示模态框
+                document.getElementById('roleModal').classList.add('visible');
+            });
+        });
+        
+        // 分配权限按钮点击事件
+        const permissionButtons = document.querySelectorAll('.permission-btn');
+        let currentRoleId = null;
+        let currentRoleName = null;
+        let currentAction = null;
+        
+        permissionButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const row = this.closest('tr');
+                currentRoleId = row.dataset.id;
+                currentRoleName = row.querySelector('td:nth-child(2)').textContent;
+                
+                // 更新模态框标题
+                document.querySelector('#permissionModal .modal-title').textContent = `为角色 ${currentRoleName} 分配权限`;
+                
+                // 重置权限选择
+                document.querySelectorAll('.tree-node-checkbox').forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+                
+                // 根据角色类型设置默认权限
+                if (currentRoleName === '系统管理员') {
+                    document.querySelectorAll('.tree-node-checkbox').forEach(checkbox => {
+                        checkbox.checked = true;
+                    });
+                } else if (currentRoleName === '开发人员') {
+                    // 为开发人员分配特定权限
+                    document.querySelectorAll('.tree-node-checkbox[data-id="2"], .tree-node-checkbox[data-id="201"], .tree-node-checkbox[data-id="202"], .tree-node-checkbox[data-id="203"], .tree-node-checkbox[data-id="4"], .tree-node-checkbox[data-id="401"], .tree-node-checkbox[data-id="402"]').forEach(checkbox => {
+                        checkbox.checked = true;
+                    });
+                }
+                
+                // 显示模态框
+                document.getElementById('permissionModal').classList.add('visible');
+            });
+        });
+        
+        // 禁用/启用按钮点击事件
+        const disableButtons = document.querySelectorAll('.disable-btn');
+        const enableButtons = document.querySelectorAll('.enable-btn');
+        
+        disableButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const row = this.closest('tr');
+                currentRoleId = row.dataset.id;
+                currentRoleName = row.querySelector('td:nth-child(2)').textContent;
+                
+                // 设置确认对话框
+                document.getElementById('confirmTitle').textContent = '禁用角色';
+                document.getElementById('confirmMessage').textContent = `您确定要禁用角色 ${currentRoleName} 吗？`;
+                document.getElementById('confirmIcon').className = 'confirm-icon warning';
+                currentAction = 'disableRole';
+                
+                // 显示确认对话框
+                document.getElementById('confirmDialog').classList.add('visible');
+            });
+        });
+        
+        enableButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const row = this.closest('tr');
+                currentRoleId = row.dataset.id;
+                currentRoleName = row.querySelector('td:nth-child(2)').textContent;
+                
+                // 设置确认对话框
+                document.getElementById('confirmTitle').textContent = '启用角色';
+                document.getElementById('confirmMessage').textContent = `您确定要启用角色 ${currentRoleName} 吗？`;
+                document.getElementById('confirmIcon').className = 'confirm-icon warning';
+                currentAction = 'enableRole';
+                
+                // 显示确认对话框
+                document.getElementById('confirmDialog').classList.add('visible');
+            });
+        });
+        
+        // 批量删除按钮点击事件
+        document.getElementById('batchDeleteBtn').addEventListener('click', function() {
+            const selectedRoles = Array.from(roleCheckboxes)
+                .filter(checkbox => checkbox.checked)
+                .map(checkbox => checkbox.closest('tr').querySelector('td:nth-child(2)').textContent);
+            
+            // 设置确认对话框
+            document.getElementById('confirmTitle').textContent = '批量删除';
+            document.getElementById('confirmMessage').textContent = `您确定要删除选中的 ${selectedRoles.length} 个角色吗？`;
+            document.getElementById('confirmIcon').className = 'confirm-icon error';
+            currentAction = 'batchDelete';
+            
+            // 显示确认对话框
+            document.getElementById('confirmDialog').classList.add('visible');
+        });
+        
+        // 关闭模态框
+        document.getElementById('closeModalBtn').addEventListener('click', function() {
+            document.getElementById('roleModal').classList.remove('visible');
+        });
+        
+        document.getElementById('modalCancelBtn').addEventListener('click', function() {
+            document.getElementById('roleModal').classList.remove('visible');
+        });
+        
+        document.getElementById('closePermissionModalBtn').addEventListener('click', function() {
+            document.getElementById('permissionModal').classList.remove('visible');
+        });
+        
+        document.getElementById('permissionModalCancelBtn').addEventListener('click', function() {
+            document.getElementById('permissionModal').classList.remove('visible');
+        });
+        
+        document.getElementById('closeConfirmBtn').addEventListener('click', function() {
+            document.getElementById('confirmDialog').classList.remove('visible');
+        });
+        
+        document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+            document.getElementById('confirmDialog').classList.remove('visible');
+        });
+        
+        // 保存角色
+        document.getElementById('modalSaveBtn').addEventListener('click', function() {
+            // 表单验证
+            const roleForm = document.getElementById('roleForm');
+            if (!roleForm.checkValidity()) {
+                roleForm.reportValidity();
+                return;
+            }
+            
+            // 模拟保存操作
+            const formData = new FormData(roleForm);
+            const data = Object.fromEntries(formData.entries());
+            
+            console.log('保存角色数据:', data);
+            
+            // 显示成功提示
+            alert('角色保存成功！');
+            
+            // 关闭模态框
+            document.getElementById('roleModal').classList.remove('visible');
+        });
+        
+        // 保存权限分配
+        document.getElementById('permissionModalSaveBtn').addEventListener('click', function() {
+            // 获取选中的权限
+            const selectedPermissions = Array.from(document.querySelectorAll('.tree-node-checkbox:checked'))
+                .map(checkbox => checkbox.dataset.id);
+            
+            console.log('保存权限分配:', selectedPermissions);
+            
+            // 显示成功提示
+            alert('权限分配成功！');
+            
+            // 关闭模态框
+            document.getElementById('permissionModal').classList.remove('visible');
+        });
+        
+        // 确认操作
+        document.getElementById('confirmOkBtn').addEventListener('click', function() {
+            console.log('执行操作:', currentAction, '角色ID:', currentRoleId);
+            
+            // 根据当前操作类型执行不同的逻辑
+            switch (currentAction) {
+                case 'disableRole':
+                    alert('角色已成功禁用！');
+                    break;
+                case 'enableRole':
+                    alert('角色已成功启用！');
+                    break;
+                case 'batchDelete':
+                    alert('选中的角色已成功删除！');
+                    break;
+            }
+            
+            // 关闭确认对话框
+            document.getElementById('confirmDialog').classList.remove('visible');
+        });
+        
+        // 搜索功能
+        document.getElementById('roleSearch').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const roleName = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+                
+                if (roleName.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+        
+        // 状态筛选
+        document.getElementById('roleStatusFilter').addEventListener('change', function() {
+            const status = this.value;
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const statusBadge = row.querySelector('.status-badge');
+                if (status === 'all' || (status === 'active' && statusBadge.classList.contains('active')) || (status === 'inactive' && statusBadge.classList.contains('inactive'))) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+        
+        // 导入和导出按钮事件
+        document.getElementById('importBtn').addEventListener('click', function() {
+            alert('请选择要导入的CSV或Excel文件');
+        });
+        
+        document.getElementById('exportBtn').addEventListener('click', function() {
+            alert('数据导出成功！');
+        });
+        
+        // 权限树的联动效果
+        document.querySelectorAll('.tree-node-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const isChecked = this.checked;
+                const level = parseInt(this.dataset.level);
+                const parentId = this.dataset.parent;
+                
+                // 如果是父节点，联动子节点
+                if (level === 0) {
+                    const childCheckboxes = document.querySelectorAll(`.tree-node-checkbox[data-parent="${this.dataset.id}"]`);
+                    childCheckboxes.forEach(child => {
+                        child.checked = isChecked;
+                        // 触发子节点的change事件，以便级联更新
+                        const event = new Event('change');
+                        child.dispatchEvent(event);
+                    });
+                }
+                
+                // 如果是子节点，更新父节点状态
+                if (level > 0) {
+                    const parentCheckbox = document.querySelector(`.tree-node-checkbox[data-id="${parentId}"]`);
+                    const siblingCheckboxes = document.querySelectorAll(`.tree-node-checkbox[data-parent="${parentId}"]`);
+                    const allChecked = Array.from(siblingCheckboxes).every(cb => cb.checked);
+                    const anyChecked = Array.from(siblingCheckboxes).some(cb => cb.checked);
+                    
+                    if (parentCheckbox) {
+                        parentCheckbox.checked = allChecked;
+                        parentCheckbox.indeterminate = anyChecked && !allChecked;
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

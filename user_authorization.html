@@ -1,0 +1,2164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* 页面布局样式 */
+        .page-content {
+            padding: 20px;
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .page-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* 搜索区域样式 */
+        .search-section {
+            background-color: var(--white-color);
+            padding: 16px;
+            border-radius: 4px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 16px;
+        }
+        
+        .search-row {
+            display: flex;
+            gap: 16px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+        
+        .search-item {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .search-item label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .search-item select,
+        .search-item input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .search-item select:focus,
+        .search-item input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        /* 表格样式 */
+        .table-container {
+            background-color: var(--white-color);
+            border-radius: 4px;
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .table-wrapper {
+            max-height: calc(100vh - 350px);
+            overflow-y: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background-color: var(--bg-color);
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        /* 调整列宽 */
+        th:nth-child(1), td:nth-child(1) { width: 100px; }  /* 用户名称 */
+        th:nth-child(2), td:nth-child(2) { width: 120px; }  /* 用户账号 */
+        th:nth-child(3), td:nth-child(3) { width: 100px; }  /* 所属组织机构 */
+        th:nth-child(4), td:nth-child(4) { width: 100px; }  /* 所属业务架构 */
+        th:nth-child(5), td:nth-child(5) { width: 120px; }  /* 用户IP */
+        th:nth-child(6), td:nth-child(6) { width: 80px; }   /* 是否IP控制 */
+        th:nth-child(7), td:nth-child(7) { width: 80px; }   /* 状态 */
+        th:nth-child(8), td:nth-child(8) { width: 280px; }  /* 操作 */
+        
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        tr:hover {
+            background-color: var(--hover-color);
+        }
+        
+        /* 分页样式 */
+        .pagination {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 16px;
+            gap: 8px;
+        }
+        
+        .page-info {
+            margin-right: auto;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .page-btn {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            background-color: var(--white-color);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .page-btn:hover:not(:disabled) {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .page-btn:disabled {
+            background-color: var(--bg-color);
+            color: var(--text-tertiary);
+            cursor: not-allowed;
+        }
+        
+        .page-btn.active {
+            background-color: var(--primary-color);
+            color: var(--white-color);
+            border-color: var(--primary-color);
+        }
+        
+        .page-size {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        /* 弹窗样式 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        /* 确认弹窗特殊样式 - 更高的层级 */
+        #confirmModal {
+            z-index: 2000;
+        }
+        
+        .modal-content {
+            background-color: var(--white-color);
+            padding: 24px;
+            border-radius: 4px;
+            /* min-width: 600px; */
+            max-width: 1000px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        /* 角色列表表格样式 */
+        .role-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+        }
+        
+        .role-table th,
+        .role-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .role-table th {
+            background-color: var(--bg-color);
+            font-weight: 600;
+        }
+        
+        .role-table tr:hover {
+            background-color: var(--hover-color);
+        }
+        
+        /* 角色操作区域样式 */
+        .role-actions {
+            display: flex;
+            justify-content: flex-start;
+        }
+        
+        /* 取消关联按钮样式 */
+        .disassociate-btn {
+            background: none;
+            border: none;
+            color: black;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .disassociate-btn:hover {
+            background-color: #f5f5f5;
+            text-decoration: underline;
+        }
+        
+        .disassociate-btn:active {
+            transform: scale(0.98);
+        }
+        
+        /* 用户详情弹窗样式 */
+        .detail-section {
+            padding: 16px 0;
+        }
+        
+        .detail-group {
+            margin-bottom: 24px;
+        }
+        
+        .detail-group h3 {
+            margin-bottom: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+        }
+        
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .detail-item label {
+            font-weight: 500;
+            color: var(--text-secondary);
+            min-width: 120px;
+        }
+        
+        .detail-item span {
+            color: var(--text-primary);
+        }
+        
+        /* 权限列表样式 */
+        .permission-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        
+        .permission-item {
+            background-color: #f0f0f0;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .permission-name {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .permission-desc {
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+        
+        .no-data {
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-style: italic;
+            padding: 20px 0;
+        }
+        
+        /* 关联角色弹窗样式 */
+        .associate-roles-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+            display: none;
+        }
+        
+        .role-selector {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            margin: 16px 0;
+        }
+        
+        .role-select-item {
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .role-select-item:last-child {
+            border-bottom: none;
+        }
+        
+        .role-select-item:hover {
+            background-color: var(--hover-color);
+        }
+        
+        .modal-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        /* 表单样式 */
+        .form-section {
+            margin-bottom: 16px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .form-item {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .form-item label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        .form-item input,
+        .form-item select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .form-item input:focus,
+        .form-item select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        /* 开关按钮样式 */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 24px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--primary-color);
+        }
+        
+        input:focus + .slider {
+            box-shadow: 0 0 1px var(--primary-color);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+        
+        /* 状态标签 */
+        .status-tag {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        
+        .status-enabled {
+            background-color: var(--success-light);
+            color: var(--success-color);
+        }
+        
+        .status-disabled {
+            background-color: var(--warning-light);
+            color: var(--warning-color);
+        }
+        
+        /* 操作按钮组 */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            padding: 4px 12px;
+            border: 1px solid var(--border-color);
+            background-color: var(--white-color);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .action-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--white-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            border-color: var(--primary-dark);
+            color: var(--white-color);
+        }
+        
+        .btn-default {
+            background-color: var(--white-color);
+            color: var(--text-secondary);
+            border-color: var(--border-color);
+        }
+        
+        .btn-default:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: var(--white-color);
+            border-color: var(--danger-color);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: var(--white-color);
+            border-color: var(--danger-color);
+        }
+        
+        .btn-danger:hover {
+            background-color: var(--danger-dark);
+            border-color: var(--danger-dark);
+            color: var(--white-color);
+        }
+        
+        /* 通知样式 */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 4px;
+            color: var(--white-color);
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .notification-success {
+            background-color: var(--success-color);
+        }
+        
+        .notification-error {
+            background-color: var(--danger-color);
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+    </style>
+    <script src="../common.js"></script>
+</head>
+<body>
+    <div class="page-content">
+        <!-- 页面头部 -->
+        <div class="page-header">
+            <h1 class="page-title">用户管理</h1>
+            <div class="header-actions">
+                <button class="btn btn-primary" id="addUserBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    新增用户
+                </button>
+                <button class="btn btn-default" id="refreshBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                    刷新
+                </button>
+            </div>
+        </div>
+        
+        <!-- 搜索条件区域 -->
+        <div class="search-section">
+            <div class="search-row">
+                <div class="search-item">
+                    <label for="userNameSearch">用户名称</label>
+                    <input type="text" id="userNameSearch" placeholder="请输入用户名称">
+                </div>
+                <div class="search-item">
+                    <label for="userAccountSearch">用户账号</label>
+                    <input type="text" id="userAccountSearch" placeholder="请输入用户账号">
+                </div>
+                <div class="search-item">
+                    <label for="organizationSearch">所属组织机构</label>
+                    <select id="organizationSearch">
+                        <option value="">全部组织机构</option>
+                        <option value="1">技术部</option>
+                        <option value="2">产品部</option>
+                        <option value="3">运营部</option>
+                        <option value="4">财务部</option>
+                        <option value="5">人力资源部</option>
+                    </select>
+                </div>
+                <div class="search-item">
+                    <label for="statusSearch">用户状态</label>
+                    <select id="statusSearch">
+                        <option value="">全部状态</option>
+                        <option value="1">启用</option>
+                        <option value="2">禁用</option>
+                    </select>
+                </div>
+                <div class="search-item" style="min-width: auto;">
+                    <button class="btn btn-primary" id="searchBtn">查询</button>
+                    <button class="btn btn-default" id="resetBtn" style="margin-left: 8px;">重置</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 用户列表表格 -->
+        <div class="table-container">
+            <div class="table-wrapper">
+                <table id="userTable">
+                    <thead>
+                        <tr>
+                            <th>用户名称</th>
+                            <th>用户账号</th>
+                            <th>所属组织机构</th>
+                            <th>所属业务架构</th>
+                            <th>用户IP</th>
+                            <th>是否IP控制</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTableBody">
+                        <!-- 用户数据将通过JavaScript动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 分页区域 -->
+            <div class="pagination">
+                <div class="page-info">
+                    共 <span id="totalCount">0</span> 条记录，第 <span id="currentPage">1</span>/<span id="totalPages">0</span> 页
+                </div>
+                <select class="page-size" id="pageSizeSelect">
+                    <option value="10">10条/页</option>
+                    <option value="20">20条/页</option>
+                    <option value="50">50条/页</option>
+                    <option value="100">100条/页</option>
+                </select>
+                <button class="page-btn" id="prevPageBtn" disabled>上一页</button>
+                <button class="page-btn active" id="pageBtn1">1</button>
+                <button class="page-btn" id="nextPageBtn" disabled>下一页</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 用户编辑弹窗 -->
+    <div class="modal" id="userModal">
+        <div class="modal-content">
+            <div class="modal-header" id="modalHeader">新增用户</div>
+            
+            <form id="userForm">
+                <input type="hidden" id="userId" value="">
+                
+                <div class="form-section">
+                    <div class="form-row">
+                        <div class="form-item">
+                            <label for="userName">用户名称 <span style="color: var(--danger-color);">*</span></label>
+                            <input type="text" id="userName" required placeholder="请输入用户名称">
+                        </div>
+                        <div class="form-item">
+                            <label for="userAccount">用户账号 <span style="color: var(--danger-color);">*</span></label>
+                            <input type="text" id="userAccount" required placeholder="请输入用户账号">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-item">
+                            <label for="userPassword">用户密码 <span style="color: var(--danger-color);">*</span></label>
+                            <input type="password" id="userPassword" required placeholder="请输入用户密码">
+                        </div>
+                        <div class="form-item">
+                            <label for="confirmPassword">确认密码 <span style="color: var(--danger-color);">*</span></label>
+                            <input type="password" id="confirmPassword" required placeholder="请再次输入用户密码">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-item">
+                            <label for="organizationId">默认所属组织机构 <span style="color: var(--danger-color);">*</span></label>
+                            <select id="organizationId" required>
+                                <option value="">请选择组织机构</option>
+                                <option value="1">技术部</option>
+                                <option value="2">产品部</option>
+                                <option value="3">运营部</option>
+                                <option value="4">财务部</option>
+                                <option value="5">人力资源部</option>
+                            </select>
+                        </div>
+                        <div class="form-item">
+                            <label for="businessArchitectureId">默认所属业务架构 <span style="color: var(--danger-color);">*</span></label>
+                            <select id="businessArchitectureId" required>
+                                <option value="">请选择业务架构</option>
+                                <option value="1">基础架构</option>
+                                <option value="2">应用系统</option>
+                                <option value="3">数据中心</option>
+                                <option value="4">安全体系</option>
+                                <option value="5">运维管理</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-item">
+                            <label for="userIp">用户IP</label>
+                            <input type="text" id="userIp" placeholder="请输入用户IP（多个IP用逗号分隔）">
+                        </div>
+                        <div class="form-item">
+                            <label for="ipControl">是否IP控制</label>
+                            <div style="display: flex; align-items: center; margin-top: 8px;">
+                                <label class="switch">
+                                    <input type="checkbox" id="ipControl">
+                                    <span class="slider"></span>
+                                </label>
+                                <span style="margin-left: 8px; font-size: 14px; color: var(--text-secondary);">
+                                    <span id="ipControlText">否</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-item">
+                            <label for="status">状态</label>
+                            <select id="status">
+                                <option value="1">启用</option>
+                                <option value="2">禁用</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </form>
+            
+            <div class="modal-footer">
+                <button class="btn btn-default" id="cancelModalBtn">取消</button>
+                <button class="btn btn-primary" id="saveUserBtn">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 确认弹窗 -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content" style="min-width: 400px; max-width: 500px;">
+            <div class="modal-header">确认操作</div>
+            <div style="margin: 16px 0;">
+                <p id="confirmMessage">您确定要执行此操作吗？</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" id="cancelConfirmBtn" style="color: black !important;">取消</button>
+                <button class="btn btn-danger" id="confirmActionBtn" style="color: white !important; background-color: var(--danger-color) !important;">确定</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 重置密码弹窗 -->
+    <div class="modal" id="resetPasswordModal">
+        <div class="modal-content" style="min-width: 500px; max-width: 600px;">
+            <div class="modal-header" id="resetPasswordModalHeader">重置密码</div>
+            
+            <form id="resetPasswordForm">
+                <input type="hidden" id="resetUserId" value="">
+                
+                <div class="form-section">
+                    <div class="form-row">
+                        <div class="form-item">
+                            <label>用户名称</label>
+                            <input type="text" id="resetUserNameDisplay" disabled style="background-color: #f5f5f5;">
+                        </div>
+                        <div class="form-item">
+                            <label>用户账号</label>
+                            <input type="text" id="resetUserAccountDisplay" disabled style="background-color: #f5f5f5;">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-item">
+                            <label for="newPassword">新密码 <span style="color: var(--danger-color);">*</span></label>
+                            <input type="password" id="newPassword" required placeholder="请输入新密码">
+                            <div class="form-hint">密码长度至少8位，包含字母和数字</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-item">
+                            <label for="confirmNewPassword">确认新密码 <span style="color: var(--danger-color);">*</span></label>
+                            <input type="password" id="confirmNewPassword" required placeholder="请再次输入新密码">
+                        </div>
+                    </div>
+                </div>
+            </form>
+            
+            <div class="modal-footer">
+                <button class="btn btn-default" id="cancelResetPasswordBtn">取消</button>
+                <button class="btn btn-primary" id="confirmResetPasswordBtn">确认重置</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 权限配置弹窗 -->
+    <div class="modal" id="permissionModal">
+        <div class="modal-content" style="min-width: 900px; max-width: 1200px; max-height: 80vh; overflow-y: auto;">
+            <div class="modal-header" id="permissionModalHeader">权限配置</div>
+            
+            <div class="detail-section">
+                <!-- 基本信息（只读） -->
+                <div class="detail-group">
+                    <h3>基本信息</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <label>用户名称：</label>
+                            <span id="permissionUserName"></span>
+                        </div>
+                        <div class="detail-item">
+                            <label>用户账号：</label>
+                            <span id="permissionUserAccount"></span>
+                        </div>
+                        <div class="detail-item">
+                            <label>默认所属组织机构：</label>
+                            <span id="permissionOrganization"></span>
+                        </div>
+                        <div class="detail-item">
+                            <label>默认所属业务架构：</label>
+                            <span id="permissionBusinessArchitecture"></span>
+                        </div>
+                        <div class="detail-item">
+                            <label>用户IP：</label>
+                            <span id="permissionUserIp"></span>
+                        </div>
+                        <div class="detail-item">
+                            <label>是否IP控制：</label>
+                            <span id="permissionIpControl"></span>
+                        </div>
+                        <div class="detail-item">
+                            <label>状态：</label>
+                            <span id="permissionStatus"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 已关联的角色 -->
+                <div class="detail-group">
+                    <h3>关联角色列表</h3>
+                    <div style="margin-bottom: 16px;">
+                        <button class="btn btn-primary" id="associateRoleBtn">关联角色</button>
+                    </div>
+                    
+                    <table class="role-table">
+                        <thead>
+                            <tr>
+                                <th>角色名称</th>
+                                <th>角色描述</th>
+                                <th>角色状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="roleTableBody">
+                            <!-- 角色数据将通过JavaScript动态生成 -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- 数据权限列表（表格形式，可编辑） -->
+                <div class="detail-group">
+                    <h3>数据权限</h3>
+                    <div style="margin-bottom: 16px;">
+                        <button class="btn btn-primary" id="associateDataPermissionBtn">配置数据权限</button>
+                    </div>
+                    
+                    <table class="role-table">
+                        <thead>
+                            <tr>
+                                <th>权限名称</th>
+                                <th>权限描述</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataPermissionTableBody">
+                            <!-- 数据权限数据将通过JavaScript动态生成 -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- 业务架构权限列表（表格形式，可编辑） -->
+                <div class="detail-group">
+                    <h3>业务架构权限</h3>
+                    <div style="margin-bottom: 16px;">
+                        <button class="btn btn-primary" id="associateBusinessPermissionBtn">配置业务架构权限</button>
+                    </div>
+                    
+                    <table class="role-table">
+                        <thead>
+                            <tr>
+                                <th>权限名称</th>
+                                <th>权限描述</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="businessPermissionTableBody">
+                            <!-- 业务架构权限数据将通过JavaScript动态生成 -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- 组织权限列表（表格形式，可编辑） -->
+                <div class="detail-group">
+                    <h3>组织权限</h3>
+                    <div style="margin-bottom: 16px;">
+                        <button class="btn btn-primary" id="associateOrganizationPermissionBtn">配置组织权限</button>
+                    </div>
+                    
+                    <table class="role-table">
+                        <thead>
+                            <tr>
+                                <th>权限名称</th>
+                                <th>权限描述</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="organizationPermissionTableBody">
+                            <!-- 组织权限数据将通过JavaScript动态生成 -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- 功能权限列表（只读） -->
+                <div class="detail-group">
+                    <h3>功能权限（只读）</h3>
+                    <div class="permission-list" id="permissionFunctionPermissionList">
+                        <div class="no-data">暂无功能权限</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="confirmPermissionBtn" style="color: black !important;">保存配置</button>
+                <button class="btn btn-default" id="closePermissionModalBtn" style="margin-left: 8px;">关闭</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 关联角色弹窗 -->
+    <div class="associate-roles-modal" id="associateRolesModal">
+        <div class="modal-content" style="min-width: 600px;">
+            <div class="modal-header">关联角色</div>
+            
+            <div style="margin: 16px 0;">
+                <div class="role-selector" id="roleSelector">
+                    <!-- 角色选择项将通过JavaScript动态生成 -->
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="btn btn-default" id="cancelAssociateBtn">取消</button>
+                <button class="btn btn-primary" id="confirmAssociateBtn">确定</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 用户详情弹窗 -->
+    <div class="modal" id="userDetailModal">
+        <div class="modal-content" style="min-width: 900px; max-width: 1200px; max-height: 80vh; overflow-y: auto;">
+            <div class="modal-header" id="userDetailModalHeader">用户详情</div>
+            
+            <div class="detail-section">
+                <!-- 基本信息 -->
+                <div class="detail-group">
+                    <h3>基本信息</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <label>用户名称：</label>
+                            <span id="detailUserName"></span>
+                        </div>
+                        <div class="detail-item">
+                            <label>用户账号：</label>
+                            <span id="detailUserAccount"></span>
+                        </div>
+                        <div class="detail-item">
+                            <label>默认所属组织机构：</label>
+                            <span id="detailOrganization"></span>
+                        </div>
+                        <div class="detail-item">
+                            <label>默认所属业务架构：</label>
+                            <span id="detailBusinessArchitecture"></span>
+                        </div>
+                        <div class="detail-item">
+                            <label>用户IP：</label>
+                            <span id="detailUserIp"></span>
+                        </div>
+                        <div class="detail-item">
+                            <label>是否IP控制：</label>
+                            <span id="detailIpControl"></span>
+                        </div>
+                        <div class="detail-item">
+                            <label>状态：</label>
+                            <span id="detailStatus"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 数据权限列表 -->
+                <div class="detail-group">
+                    <h3>数据权限</h3>
+                    <div class="permission-list" id="dataPermissionList">
+                        <div class="no-data">暂无数据权限</div>
+                    </div>
+                </div>
+                
+                <!-- 业务架构权限列表 -->
+                <div class="detail-group">
+                    <h3>业务架构权限</h3>
+                    <div class="permission-list" id="businessPermissionList">
+                        <div class="no-data">暂无业务架构权限</div>
+                    </div>
+                </div>
+                
+                <!-- 组织权限列表 -->
+                <div class="detail-group">
+                    <h3>组织权限</h3>
+                    <div class="permission-list" id="organizationPermissionList">
+                        <div class="no-data">暂无组织权限</div>
+                    </div>
+                </div>
+                
+                <!-- 功能权限列表 -->
+                <div class="detail-group">
+                    <h3>功能权限</h3>
+                    <div class="permission-list" id="functionPermissionList">
+                        <div class="no-data">暂无功能权限</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="btn btn-default" id="closeDetailModalBtn">关闭</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 页面元素
+            const userTableBody = document.getElementById('userTableBody');
+            const addUserBtn = document.getElementById('addUserBtn');
+            const refreshBtn = document.getElementById('refreshBtn');
+            const searchBtn = document.getElementById('searchBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            
+            // 弹窗元素
+            const userModal = document.getElementById('userModal');
+            const modalHeader = document.getElementById('modalHeader');
+            const cancelModalBtn = document.getElementById('cancelModalBtn');
+            const saveUserBtn = document.getElementById('saveUserBtn');
+            
+            // 确认弹窗元素
+            const confirmModal = document.getElementById('confirmModal');
+            const confirmMessage = document.getElementById('confirmMessage');
+            const cancelConfirmBtn = document.getElementById('cancelConfirmBtn');
+            const confirmActionBtn = document.getElementById('confirmActionBtn');
+            
+            // 重置密码弹窗元素
+            const resetPasswordModal = document.getElementById('resetPasswordModal');
+            const resetPasswordModalHeader = document.getElementById('resetPasswordModalHeader');
+            const cancelResetPasswordBtn = document.getElementById('cancelResetPasswordBtn');
+            const confirmResetPasswordBtn = document.getElementById('confirmResetPasswordBtn');
+            
+            // 重置密码表单元素
+            const resetPasswordForm = document.getElementById('resetPasswordForm');
+            const resetUserId = document.getElementById('resetUserId');
+            const resetUserNameDisplay = document.getElementById('resetUserNameDisplay');
+            const resetUserAccountDisplay = document.getElementById('resetUserAccountDisplay');
+            const newPassword = document.getElementById('newPassword');
+            const confirmNewPassword = document.getElementById('confirmNewPassword');
+            
+            // 权限配置弹窗元素
+            const permissionModal = document.getElementById('permissionModal');
+            const permissionModalHeader = document.getElementById('permissionModalHeader');
+            const roleTableBody = document.getElementById('roleTableBody');
+            const closePermissionModalBtn = document.getElementById('closePermissionModalBtn');
+            const associateRoleBtn = document.getElementById('associateRoleBtn');
+            
+            // 关联角色弹窗元素
+            const associateRolesModal = document.getElementById('associateRolesModal');
+            const roleSelector = document.getElementById('roleSelector');
+            const cancelAssociateBtn = document.getElementById('cancelAssociateBtn');
+            const confirmAssociateBtn = document.getElementById('confirmAssociateBtn');
+            
+            // 表单元素
+            const userForm = document.getElementById('userForm');
+            const userId = document.getElementById('userId');
+            const userName = document.getElementById('userName');
+            const userAccount = document.getElementById('userAccount');
+            const userPassword = document.getElementById('userPassword');
+            const confirmPassword = document.getElementById('confirmPassword');
+            const organizationId = document.getElementById('organizationId');
+            const businessArchitectureId = document.getElementById('businessArchitectureId');
+            const userIp = document.getElementById('userIp');
+            const ipControl = document.getElementById('ipControl');
+            const ipControlText = document.getElementById('ipControlText');
+            const status = document.getElementById('status');
+            
+            // 分页元素
+            const totalCount = document.getElementById('totalCount');
+            const currentPage = document.getElementById('currentPage');
+            const totalPages = document.getElementById('totalPages');
+            const pageSizeSelect = document.getElementById('pageSizeSelect');
+            const prevPageBtn = document.getElementById('prevPageBtn');
+            const nextPageBtn = document.getElementById('nextPageBtn');
+            
+            // 搜索元素
+            const userNameSearch = document.getElementById('userNameSearch');
+            const userAccountSearch = document.getElementById('userAccountSearch');
+            const organizationSearch = document.getElementById('organizationSearch');
+            const statusSearch = document.getElementById('statusSearch');
+            
+            // 状态变量
+            let currentUserId = null;
+            let currentAction = null;
+            let userList = [];
+            let currentPageNum = 1;
+            let pageSize = 10;
+            let selectedRoles = [];  // 当前选中的角色用于关联
+            let configuringUserId = null;  // 当前正在配置权限的用户ID
+            
+            // 模拟数据 - 组织结构
+            const organizations = {
+                1: '技术部',
+                2: '产品部',
+                3: '运营部',
+                4: '财务部',
+                5: '人力资源部'
+            };
+            
+            // 模拟数据 - 业务架构
+            const businessArchitectures = {
+                1: '基础架构',
+                2: '应用系统',
+                3: '数据中心',
+                4: '安全体系',
+                5: '运维管理'
+            };
+            
+            // 模拟数据 - 用户列表
+            const mockUsers = [
+                { id: 1, name: '张三', account: 'zhangsan', password: '123456', organizationId: 1, businessArchitectureId: 1, userIp: '192.168.1.100', ipControl: true, status: 1 },
+                { id: 2, name: '李四', account: 'lisi', password: '123456', organizationId: 2, businessArchitectureId: 2, userIp: '192.168.1.101', ipControl: false, status: 1 },
+                { id: 3, name: '王五', account: 'wangwu', password: '123456', organizationId: 3, businessArchitectureId: 3, userIp: '192.168.1.102', ipControl: true, status: 1 },
+                { id: 4, name: '赵六', account: 'zhaoliu', password: '123456', organizationId: 4, businessArchitectureId: 4, userIp: '192.168.1.103', ipControl: false, status: 2 },
+                { id: 5, name: '钱七', account: 'qianqi', password: '123456', organizationId: 5, businessArchitectureId: 5, userIp: '192.168.1.104', ipControl: true, status: 1 },
+                { id: 6, name: '孙八', account: 'sunba', password: '123456', organizationId: 1, businessArchitectureId: 1, userIp: '192.168.1.105', ipControl: false, status: 1 },
+                { id: 7, name: '周九', account: 'zhoujiu', password: '123456', organizationId: 2, businessArchitectureId: 2, userIp: '192.168.1.106', ipControl: true, status: 2 },
+                { id: 8, name: '吴十', account: 'wushi', password: '123456', organizationId: 3, businessArchitectureId: 3, userIp: '192.168.1.107', ipControl: false, status: 1 },
+                { id: 9, name: '郑十一', account: 'zhengshiyi', password: '123456', organizationId: 4, businessArchitectureId: 4, userIp: '192.168.1.108', ipControl: true, status: 1 },
+                { id: 10, name: '王十二', account: 'wangshier', password: '123456', organizationId: 5, businessArchitectureId: 5, userIp: '192.168.1.109', ipControl: false, status: 1 }
+            ];
+            
+            // 模拟数据 - 角色列表
+            const mockRoles = [
+                { id: 1, name: '超级管理员', description: '系统最高权限管理员', status: 1 },
+                { id: 2, name: '系统管理员', description: '管理系统基础功能', status: 1 },
+                { id: 3, name: '部门管理员', description: '管理部门内用户和数据', status: 1 },
+                { id: 4, name: '普通用户', description: '基本操作权限', status: 1 },
+                { id: 5, name: '只读用户', description: '只能查看数据', status: 1 },
+                { id: 6, name: '测试角色', description: '用于测试的角色', status: 2 }
+            ];
+            
+            // 模拟数据 - 用户角色关联
+            const userRoleRelations = [
+                { userId: 1, roleId: 1 },
+                { userId: 1, roleId: 2 },
+                { userId: 2, roleId: 3 },
+                { userId: 3, roleId: 4 },
+                { userId: 4, roleId: 4 },
+                { userId: 5, roleId: 3 },
+                { userId: 6, roleId: 4 },
+                { userId: 7, roleId: 5 },
+                { userId: 8, roleId: 4 },
+                { userId: 9, roleId: 3 },
+                { userId: 10, roleId: 4 }
+            ];
+            
+            // 初始化
+            function init() {
+                // 加载用户数据
+                loadUsers();
+                
+                // 绑定事件
+                addUserBtn.addEventListener('click', handleAddUser);
+                refreshBtn.addEventListener('click', handleRefresh);
+                searchBtn.addEventListener('click', handleSearch);
+                resetBtn.addEventListener('click', handleReset);
+                
+                cancelModalBtn.addEventListener('click', hideUserModal);
+                saveUserBtn.addEventListener('click', handleSaveUser);
+                
+                cancelConfirmBtn.addEventListener('click', hideConfirmModal);
+                confirmActionBtn.addEventListener('click', handleConfirmAction);
+                
+                pageSizeSelect.addEventListener('change', handlePageSizeChange);
+                prevPageBtn.addEventListener('click', handlePrevPage);
+                nextPageBtn.addEventListener('click', handleNextPage);
+                
+                ipControl.addEventListener('change', handleIpControlChange);
+                
+                // 权限配置弹窗事件
+                closePermissionModalBtn.addEventListener('click', hidePermissionModal);
+                associateRoleBtn.addEventListener('click', showAssociateRolesModal);
+                
+                // 关联角色弹窗事件
+                cancelAssociateBtn.addEventListener('click', hideAssociateRolesModal);
+                confirmAssociateBtn.addEventListener('click', handleConfirmAssociate);
+                
+                // 重置密码弹窗事件
+                cancelResetPasswordBtn.addEventListener('click', hideResetPasswordModal);
+                confirmResetPasswordBtn.addEventListener('click', handleResetPassword);
+            }
+            
+            // 加载用户数据
+            function loadUsers() {
+                // 这里模拟从服务器获取数据
+                userList = [...mockUsers];
+                
+                // 应用搜索条件
+                applySearch();
+                
+                // 渲染表格
+                renderUserTable();
+                
+                // 更新分页
+                updatePagination();
+            }
+            
+            // 应用搜索条件
+            function applySearch() {
+                const searchName = userNameSearch.value.trim().toLowerCase();
+                const searchAccount = userAccountSearch.value.trim().toLowerCase();
+                const searchOrg = organizationSearch.value;
+                const searchStatus = statusSearch.value;
+                
+                let filteredUsers = [...userList];
+                
+                // 按用户名称搜索
+                if (searchName) {
+                    filteredUsers = filteredUsers.filter(user => user.name.toLowerCase().includes(searchName));
+                }
+                
+                // 按用户账号搜索
+                if (searchAccount) {
+                    filteredUsers = filteredUsers.filter(user => user.account.toLowerCase().includes(searchAccount));
+                }
+                
+                // 按组织机构搜索
+                if (searchOrg) {
+                    filteredUsers = filteredUsers.filter(user => user.organizationId.toString() === searchOrg);
+                }
+                
+                // 按状态搜索
+                if (searchStatus) {
+                    filteredUsers = filteredUsers.filter(user => user.status.toString() === searchStatus);
+                }
+                
+                // 更新用户列表
+                userList = filteredUsers;
+                
+                // 重置为第一页
+            currentPageNum = 1;
+        }
+        
+        // 显示重置密码弹窗
+        function showResetPasswordModal(userId) {
+            // 查找用户信息
+            const user = mockUsers.find(u => u.id === userId);
+            if (!user) {
+                showNotification('用户不存在', 'error');
+                return;
+            }
+            
+            // 填充用户信息
+            resetUserId.value = user.id;
+            resetUserNameDisplay.value = user.name;
+            resetUserAccountDisplay.value = user.account;
+            
+            // 重置密码表单
+            resetPasswordForm.reset();
+            
+            // 显示弹窗
+            resetPasswordModal.style.display = 'flex';
+        }
+        
+        // 隐藏重置密码弹窗
+        function hideResetPasswordModal() {
+            resetPasswordModal.style.display = 'none';
+        }
+        
+        // 处理重置密码
+        function handleResetPassword() {
+            // 验证表单
+            if (!resetPasswordForm.checkValidity()) {
+                resetPasswordForm.reportValidity();
+                return;
+            }
+            
+            // 验证密码一致性
+            if (newPassword.value !== confirmNewPassword.value) {
+                showNotification('两次输入的密码不一致', 'error');
+                return;
+            }
+            
+            // 验证密码复杂度
+            const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/;
+            if (!passwordRegex.test(newPassword.value)) {
+                showNotification('密码长度至少8位，必须包含字母和数字', 'error');
+                return;
+            }
+            
+            // 获取用户ID
+            const userId = parseInt(resetUserId.value);
+            
+            // 模拟重置密码操作
+            // 实际项目中这里应该发送请求到服务器
+            setTimeout(() => {
+                // 查找用户并更新密码
+                const userIndex = mockUsers.findIndex(u => u.id === userId);
+                if (userIndex !== -1) {
+                    mockUsers[userIndex].password = newPassword.value; // 在实际项目中，这里应该是加密后的密码
+                }
+                
+                // 显示成功通知
+                showNotification('密码重置成功', 'success');
+                
+                // 隐藏弹窗
+                hideResetPasswordModal();
+            }, 500);
+        }
+            
+            // 渲染用户表格
+            function renderUserTable() {
+                userTableBody.innerHTML = '';
+                
+                // 计算分页数据
+                const startIndex = (currentPageNum - 1) * pageSize;
+                const endIndex = startIndex + pageSize;
+                const paginatedUsers = userList.slice(startIndex, endIndex);
+                
+                if (paginatedUsers.length === 0) {
+                    const emptyRow = document.createElement('tr');
+                    emptyRow.innerHTML = `<td colspan="8" style="text-align: center; padding: 40px;">暂无数据</td>`;
+                    userTableBody.appendChild(emptyRow);
+                    return;
+                }
+                
+                // 渲染用户数据
+                paginatedUsers.forEach(user => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${user.name}</td>
+                        <td>${user.account}</td>
+                        <td>${organizations[user.organizationId] || '-'}</td>
+                        <td>${businessArchitectures[user.businessArchitectureId] || '-'}</td>
+                        <td>${user.userIp || '-'}</td>
+                        <td>${user.ipControl ? '是' : '否'}</td>
+                        <td>
+                            <span class="status-tag ${user.status === 1 ? 'status-enabled' : 'status-disabled'}">
+                                ${user.status === 1 ? '启用' : '禁用'}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                    <button class="action-btn" onclick="editUser(${user.id})">编辑</button>
+                                    <button class="action-btn" onclick="configurePermission(${user.id})">权限配置</button>
+                                    <button class="action-btn" onclick="viewUserInfo(${user.id})">查看</button>
+                                    <button class="action-btn" onclick="resetUserPassword(${user.id})">重置密码</button>
+                                    <button class="action-btn" onclick="${user.status === 1 ? 'disableUser' : 'enableUser'}(${user.id})">
+                                        ${user.status === 1 ? '禁用' : '启用'}
+                                    </button>
+                                    <button class="action-btn" onclick="deleteUser(${user.id})">删除</button>
+                                </div>
+                        </td>
+                    `;
+                    userTableBody.appendChild(row);
+                });
+            }
+            
+            // 更新分页信息
+            function updatePagination() {
+                const totalRecords = userList.length;
+                const totalPagesCount = Math.ceil(totalRecords / pageSize);
+                
+                // 更新分页文本
+                totalCount.textContent = totalRecords;
+                currentPage.textContent = currentPageNum;
+                totalPages.textContent = totalPagesCount;
+                
+                // 更新分页按钮状态
+                prevPageBtn.disabled = currentPageNum === 1;
+                nextPageBtn.disabled = currentPageNum === totalPagesCount || totalPagesCount === 0;
+            }
+            
+            // 显示用户编辑弹窗
+            function showUserModal(isEdit = false, user = null) {
+                // 重置表单
+                userForm.reset();
+                userId.value = '';
+                
+                // 设置弹窗标题
+                modalHeader.textContent = isEdit ? '编辑用户' : '新增用户';
+                
+                // 如果是编辑模式，填充表单数据
+                if (isEdit && user) {
+                    currentUserId = user.id;
+                    userName.value = user.name;
+                    userAccount.value = user.account;
+                    userPassword.removeAttribute('required');
+                    confirmPassword.removeAttribute('required');
+                    userPassword.placeholder = '不修改密码请留空';
+                    confirmPassword.placeholder = '不修改密码请留空';
+                    organizationId.value = user.organizationId;
+                    businessArchitectureId.value = user.businessArchitectureId;
+                    userIp.value = user.userIp;
+                    ipControl.checked = user.ipControl;
+                    ipControlText.textContent = user.ipControl ? '是' : '否';
+                    status.value = user.status;
+                } else {
+                    currentUserId = null;
+                    userPassword.setAttribute('required', 'required');
+                    confirmPassword.setAttribute('required', 'required');
+                    userPassword.placeholder = '请输入用户密码';
+                    confirmPassword.placeholder = '请再次输入用户密码';
+                    ipControl.checked = false;
+                    ipControlText.textContent = '否';
+                    status.value = '1';
+                }
+                
+                // 显示弹窗
+                userModal.style.display = 'flex';
+            }
+            
+            // 隐藏用户编辑弹窗
+            function hideUserModal() {
+                userModal.style.display = 'none';
+                currentUserId = null;
+            }
+            
+            // 显示确认弹窗
+            function showConfirmModal(message, action, userId = null) {
+                confirmMessage.textContent = message;
+                currentAction = action;
+                currentUserId = userId;
+                confirmModal.style.display = 'flex';
+            }
+            
+            // 隐藏确认弹窗
+            function hideConfirmModal() {
+                confirmModal.style.display = 'none';
+                currentAction = null;
+                currentUserId = null;
+            }
+            
+            // 处理新增用户
+            function handleAddUser() {
+                showUserModal(false);
+            }
+            
+            // 处理保存用户
+            function handleSaveUser() {
+                // 验证表单
+                if (!userForm.checkValidity()) {
+                    userForm.reportValidity();
+                    return;
+                }
+                
+                // 验证密码一致性
+                if (userPassword.value && userPassword.value !== confirmPassword.value) {
+                    showNotification('两次输入的密码不一致', 'error');
+                    return;
+                }
+                
+                // 构建用户数据
+                const userData = {
+                    name: userName.value,
+                    account: userAccount.value,
+                    organizationId: parseInt(organizationId.value),
+                    businessArchitectureId: parseInt(businessArchitectureId.value),
+                    userIp: userIp.value,
+                    ipControl: ipControl.checked,
+                    status: parseInt(status.value)
+                };
+                
+                // 如果有密码则添加
+                if (userPassword.value) {
+                    userData.password = userPassword.value;
+                }
+                
+                // 判断是新增还是编辑
+                if (currentUserId) {
+                    // 编辑用户
+                    userData.id = currentUserId;
+                    // 这里模拟更新用户
+                    const index = mockUsers.findIndex(user => user.id === currentUserId);
+                    if (index !== -1) {
+                        mockUsers[index] = { ...mockUsers[index], ...userData };
+                    }
+                    showNotification('用户编辑成功');
+                } else {
+                    // 新增用户
+                    userData.id = Date.now(); // 模拟生成ID
+                    mockUsers.push(userData);
+                    showNotification('用户新增成功');
+                }
+                
+                // 关闭弹窗并刷新列表
+                hideUserModal();
+                loadUsers();
+            }
+            
+            // 处理确认操作
+            function handleConfirmAction() {
+                if (!currentAction || currentUserId === null) return;
+                
+                switch (currentAction) {
+                    case 'disable':
+                        // 禁用用户
+                        const disableIndex = mockUsers.findIndex(user => user.id === currentUserId);
+                        if (disableIndex !== -1) {
+                            mockUsers[disableIndex].status = 2;
+                        }
+                        showNotification('用户已禁用');
+                        break;
+                    case 'enable':
+                        // 启用用户
+                        const enableIndex = mockUsers.findIndex(user => user.id === currentUserId);
+                        if (enableIndex !== -1) {
+                            mockUsers[enableIndex].status = 1;
+                        }
+                        showNotification('用户已启用');
+                        break;
+                    case 'delete':
+                        // 删除用户
+                        const deleteIndex = mockUsers.findIndex(user => user.id === currentUserId);
+                        if (deleteIndex !== -1) {
+                            mockUsers.splice(deleteIndex, 1);
+                            // 同时删除关联的角色关系
+                            for (let i = userRoleRelations.length - 1; i >= 0; i--) {
+                                if (userRoleRelations[i].userId === currentUserId) {
+                                    userRoleRelations.splice(i, 1);
+                                }
+                            }
+                        }
+                        showNotification('用户已删除');
+                        break;
+                    case 'disassociate':
+                        // 取消角色关联
+                        const { userId, roleId } = currentUserId;
+                        for (let i = userRoleRelations.length - 1; i >= 0; i--) {
+                            if (userRoleRelations[i].userId === userId && userRoleRelations[i].roleId === roleId) {
+                                userRoleRelations.splice(i, 1);
+                                break;
+                            }
+                        }
+                        showNotification('角色关联已取消');
+                        hideConfirmModal();
+                        renderRoleTable(userId);
+                        return;
+                    case 'disassociatePermission':
+                        // 取消权限关联
+                        const { userId: permUserId, permissionId, permissionType } = currentUserId;
+                        showNotification(`已取消${permissionType}权限关联`);
+                        hideConfirmModal();
+                        
+                        // 根据权限类型重新渲染对应的表格
+                        if (permissionType === 'data') {
+                            renderPermissionTable('dataPermissionTableBody', mockDataPermissions, permUserId, 'data');
+                        } else if (permissionType === 'business') {
+                            renderPermissionTable('businessPermissionTableBody', mockBusinessPermissions, permUserId, 'business');
+                        } else if (permissionType === 'organization') {
+                            renderPermissionTable('organizationPermissionTableBody', mockOrganizationPermissions, permUserId, 'organization');
+                        }
+                        return;
+                }
+                
+                // 关闭弹窗并刷新列表
+                hideConfirmModal();
+                loadUsers();
+            }
+            
+            // 处理刷新
+            function handleRefresh() {
+                loadUsers();
+                showNotification('刷新成功');
+            }
+            
+            // 处理搜索
+            function handleSearch() {
+                loadUsers();
+            }
+            
+            // 处理重置
+            function handleReset() {
+                userNameSearch.value = '';
+                userAccountSearch.value = '';
+                organizationSearch.value = '';
+                statusSearch.value = '';
+                loadUsers();
+            }
+            
+            // 处理分页大小变化
+            function handlePageSizeChange() {
+                pageSize = parseInt(pageSizeSelect.value);
+                currentPageNum = 1;
+                loadUsers();
+            }
+            
+            // 处理上一页
+            function handlePrevPage() {
+                if (currentPageNum > 1) {
+                    currentPageNum--;
+                    renderUserTable();
+                    updatePagination();
+                }
+            }
+            
+            // 处理下一页
+            function handleNextPage() {
+                const totalPagesCount = Math.ceil(userList.length / pageSize);
+                if (currentPageNum < totalPagesCount) {
+                    currentPageNum++;
+                    renderUserTable();
+                    updatePagination();
+                }
+            }
+            
+            // 处理IP控制开关变化
+            function handleIpControlChange() {
+                ipControlText.textContent = ipControl.checked ? '是' : '否';
+            }
+            
+            // 显示通知
+            function showNotification(message, type = 'success') {
+                const notification = document.createElement('div');
+                notification.className = `notification notification-${type}`;
+                notification.textContent = message;
+                document.body.appendChild(notification);
+                
+                // 3秒后移除
+                setTimeout(() => {
+                    notification.style.animation = 'slideOut 0.3s ease-in';
+                    setTimeout(() => {
+                        document.body.removeChild(notification);
+                    }, 300);
+                }, 3000);
+            }
+            
+            // 全局函数 - 编辑用户
+            window.editUser = function(id) {
+                const user = mockUsers.find(user => user.id === id);
+                if (user) {
+                    showUserModal(true, user);
+                }
+            };
+            
+            // 显示权限配置弹窗
+            function showPermissionModal(userId) {
+                const user = mockUsers.find(user => user.id === userId);
+                if (user) {
+                    configuringUserId = userId;
+                    permissionModalHeader.textContent = `用户"${user.name}"的权限配置`;
+                    
+                    // 设置基本信息（只读）
+                    document.getElementById('permissionUserName').textContent = user.name;
+                    document.getElementById('permissionUserAccount').textContent = user.account;
+                    document.getElementById('permissionOrganization').textContent = organizations[user.organizationId] || '';
+                    document.getElementById('permissionBusinessArchitecture').textContent = businessArchitectures[user.businessArchitectureId] || '';
+                    document.getElementById('permissionUserIp').textContent = user.userIp || '无';
+                    document.getElementById('permissionIpControl').textContent = user.ipControl ? '是' : '否';
+                    document.getElementById('permissionStatus').textContent = user.status === 1 ? '启用' : '禁用';
+                    
+                    // 获取用户关联的角色
+                    const userRoles = userRoleRelations.filter(relation => relation.userId === userId);
+                    const roleIds = userRoles.map(relation => relation.roleId);
+                    const roles = mockRoles.filter(role => roleIds.includes(role.id));
+                    
+                    // 渲染用户关联的角色列表
+                    renderRoleTable(userId);
+                    
+                    // 渲染表格形式的权限列表（数据权限、业务架构权限、组织权限）
+                    renderPermissionTable('dataPermissionTableBody', mockDataPermissions, userId, 'data');
+                    renderPermissionTable('businessPermissionTableBody', mockBusinessPermissions, userId, 'business');
+                    renderPermissionTable('organizationPermissionTableBody', mockOrganizationPermissions, userId, 'organization');
+                    
+                    // 渲染只读的功能权限列表
+                    renderReadOnlyPermissionList('permissionFunctionPermissionList', mockFunctionPermissions, userId);
+                    
+                    permissionModal.style.display = 'flex';
+                }
+            }
+            
+            // 隐藏权限配置弹窗
+            function hidePermissionModal() {
+                permissionModal.style.display = 'none';
+                configuringUserId = null;
+            }
+            
+            // 获取确认按钮元素并添加事件监听
+            const confirmPermissionBtn = document.getElementById('confirmPermissionBtn');
+            confirmPermissionBtn.addEventListener('click', function() {
+                if (!configuringUserId) return;
+                
+                // 这里可以添加保存权限配置的代码
+                // 在实际应用中，应该将权限配置发送到服务器保存
+                
+                // 显示保存成功的通知
+                showNotification('权限配置已保存成功', 'success');
+                
+                // 关闭弹窗
+                hidePermissionModal();
+            });
+            
+            // 为权限配置按钮添加事件监听
+            document.getElementById('associateDataPermissionBtn').addEventListener('click', function() {
+                if (!configuringUserId) return;
+                showNotification('数据权限配置功能待实现', 'error');
+            });
+            
+            document.getElementById('associateBusinessPermissionBtn').addEventListener('click', function() {
+                if (!configuringUserId) return;
+                showNotification('业务架构权限配置功能待实现', 'error');
+            });
+            
+            document.getElementById('associateOrganizationPermissionBtn').addEventListener('click', function() {
+                if (!configuringUserId) return;
+                showNotification('组织权限配置功能待实现', 'error');
+            });
+            
+            // 渲染角色表格
+            function renderRoleTable(userId) {
+                roleTableBody.innerHTML = '';
+                
+                // 获取用户关联的角色
+                const userRoles = userRoleRelations.filter(relation => relation.userId === userId);
+                const roleIds = userRoles.map(relation => relation.roleId);
+                const roles = mockRoles.filter(role => roleIds.includes(role.id));
+                
+                if (roles.length === 0) {
+                    const emptyRow = document.createElement('tr');
+                    emptyRow.innerHTML = `<td colspan="4" style="text-align: center; padding: 40px;">暂无关联角色</td>`;
+                    roleTableBody.appendChild(emptyRow);
+                    return;
+                }
+                
+                // 渲染角色数据
+                roles.forEach(role => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${role.name}</td>
+                        <td>${role.description}</td>
+                        <td>
+                            <span class="status-tag ${role.status === 1 ? 'status-enabled' : 'status-disabled'}">
+                                ${role.status === 1 ? '启用' : '禁用'}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="role-actions">
+                                <button class="disassociate-btn" onclick="disassociateRole(${userId}, ${role.id})">取消关联</button>
+                            </div>
+                        </td>
+                    `;
+                    roleTableBody.appendChild(row);
+                });
+            }
+            
+            // 渲染权限表格（用于数据权限、业务架构权限、组织权限）
+            function renderPermissionTable(tableBodyId, permissions, userId, permissionType) {
+                const tableBody = document.getElementById(tableBodyId);
+                
+                // 模拟用户已拥有的权限ID
+                let userPermissionIds = [];
+                
+                // 根据permissionType获取用户已拥有的权限
+                if (permissionType === 'data') {
+                    // 模拟数据权限关系
+                    userPermissionIds = [1, 2]; // 假设用户有订单数据和客户数据权限
+                } else if (permissionType === 'business') {
+                    // 模拟业务架构权限关系
+                    userPermissionIds = [1]; // 假设用户有基础架构权限
+                } else if (permissionType === 'organization') {
+                    // 模拟组织权限关系
+                    userPermissionIds = [1, 2]; // 假设用户有技术部和产品部权限
+                }
+                
+                // 过滤出用户已拥有的权限
+                const userPermissions = permissions.filter(permission => userPermissionIds.includes(permission.id));
+                
+                if (userPermissions.length === 0) {
+                    const emptyRow = document.createElement('tr');
+                    emptyRow.innerHTML = `<td colspan="3" style="text-align: center; padding: 40px;">暂无相关权限</td>`;
+                    tableBody.appendChild(emptyRow);
+                    return;
+                }
+                
+                // 渲染权限数据
+                userPermissions.forEach(permission => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${permission.name}</td>
+                        <td>${permission.description}</td>
+                        <td>
+                            <div class="role-actions">
+                                <button class="disassociate-btn" onclick="disassociatePermission(${userId}, ${permission.id}, '${permissionType}')">取消关联</button>
+                            </div>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+            
+            // 显示关联角色弹窗
+            function showAssociateRolesModal() {
+                if (!configuringUserId) return;
+                
+                roleSelector.innerHTML = '';
+                selectedRoles = [];
+                
+                // 获取用户已关联的角色ID
+                const userRoles = userRoleRelations.filter(relation => relation.userId === configuringUserId);
+                const userRoleIds = userRoles.map(relation => relation.roleId);
+                
+                // 渲染可选角色列表（排除已关联的角色）
+                const availableRoles = mockRoles.filter(role => !userRoleIds.includes(role.id) && role.status === 1);
+                
+                if (availableRoles.length === 0) {
+                        const noRolesMessage = document.createElement('div');
+                        noRolesMessage.style.padding = '16px';
+                        noRolesMessage.style.textAlign = 'center';
+                        noRolesMessage.style.color = '#666'; // 使用具体的颜色值替代CSS变量
+                        noRolesMessage.textContent = '暂无可用角色';
+                        roleSelector.appendChild(noRolesMessage);
+                    } else {
+                        availableRoles.forEach(role => {
+                            const roleItem = document.createElement('div');
+                        roleItem.className = 'role-select-item';
+                        roleItem.innerHTML = `
+                            <input type="checkbox" id="role-${role.id}" value="${role.id}">
+                            <label for="role-${role.id}">
+                                <div style="font-weight: 500;">${role.name}</div>
+                                <div style="font-size: 12px; color: var(--text-secondary);">${role.description}</div>
+                            </label>
+                        `;
+                        
+                        const checkbox = roleItem.querySelector('input[type="checkbox"]');
+                        checkbox.addEventListener('change', function() {
+                            if (this.checked) {
+                                selectedRoles.push(parseInt(this.value));
+                            } else {
+                                selectedRoles = selectedRoles.filter(id => id !== parseInt(this.value));
+                            }
+                        });
+                        
+                        roleSelector.appendChild(roleItem);
+                    });
+                }
+                
+                associateRolesModal.style.display = 'flex';
+            }
+            
+            // 隐藏关联角色弹窗
+            function hideAssociateRolesModal() {
+                associateRolesModal.style.display = 'none';
+                selectedRoles = [];
+            }
+            
+            // 处理确认关联角色
+            function handleConfirmAssociate() {
+                if (!configuringUserId || selectedRoles.length === 0) {
+                    hideAssociateRolesModal();
+                    return;
+                }
+                
+                // 添加新的角色关联
+                selectedRoles.forEach(roleId => {
+                    userRoleRelations.push({ userId: configuringUserId, roleId: roleId });
+                });
+                
+                showNotification('角色关联成功');
+                hideAssociateRolesModal();
+                renderRoleTable(configuringUserId);
+            }
+            
+            // 全局函数 - 配置权限
+            window.configurePermission = function(id) {
+                showPermissionModal(id);
+            };
+            
+            // 全局函数 - 取消角色关联
+            window.disassociateRole = function(userId, roleId) {
+                showConfirmModal('确定要取消该角色的关联吗？', 'disassociate', { userId, roleId });
+            };
+            
+            // 全局函数 - 取消权限关联
+            window.disassociatePermission = function(userId, permissionId, permissionType) {
+                showConfirmModal('确定要取消该权限的关联吗？', 'disassociatePermission', { userId, permissionId, permissionType });
+            };
+            
+            // 模拟数据权限数据
+            const mockDataPermissions = [
+                { id: 1, name: '订单数据', description: '查看/编辑订单数据' },
+                { id: 2, name: '客户数据', description: '查看/编辑客户数据' },
+                { id: 3, name: '产品数据', description: '查看/编辑产品数据' }
+            ];
+            
+            // 模拟业务架构权限数据
+            const mockBusinessPermissions = [
+                { id: 1, name: '基础架构', description: '访问基础架构相关功能' },
+                { id: 2, name: '应用系统', description: '访问应用系统相关功能' }
+            ];
+            
+            // 模拟组织权限数据
+            const mockOrganizationPermissions = [
+                { id: 1, name: '技术部', description: '访问技术部相关资源' },
+                { id: 2, name: '产品部', description: '访问产品部相关资源' }
+            ];
+            
+            // 模拟功能权限数据
+            const mockFunctionPermissions = [
+                { id: 1, name: '用户管理', description: '管理系统用户' },
+                { id: 2, name: '角色管理', description: '管理系统角色' },
+                { id: 3, name: '权限管理', description: '管理系统权限' },
+                { id: 4, name: '日志查看', description: '查看系统日志' }
+            ];
+            
+            // 获取用户详情弹窗元素
+            const userDetailModal = document.getElementById('userDetailModal');
+            const userDetailModalHeader = document.getElementById('userDetailModalHeader');
+            const detailUserName = document.getElementById('detailUserName');
+            const detailUserAccount = document.getElementById('detailUserAccount');
+            const detailOrganization = document.getElementById('detailOrganization');
+            const detailBusinessArchitecture = document.getElementById('detailBusinessArchitecture');
+            const detailUserIp = document.getElementById('detailUserIp');
+            const detailIpControl = document.getElementById('detailIpControl');
+            const detailStatus = document.getElementById('detailStatus');
+            const dataPermissionList = document.getElementById('dataPermissionList');
+            const businessPermissionList = document.getElementById('businessPermissionList');
+            const organizationPermissionList = document.getElementById('organizationPermissionList');
+            const functionPermissionList = document.getElementById('functionPermissionList');
+            const closeDetailModalBtn = document.getElementById('closeDetailModalBtn');
+            
+            // 显示用户详情弹窗
+            function showUserDetailModal(userId) {
+                const user = mockUsers.find(user => user.id === userId);
+                if (!user) return;
+                
+                // 设置基本信息
+                userDetailModalHeader.textContent = `用户"${user.name}"的详情`;
+                detailUserName.textContent = user.name;
+                detailUserAccount.textContent = user.account;
+                
+                // 设置组织机构名称 - 修正：organizations是对象而不是数组
+                detailOrganization.textContent = organizations[user.organizationId] || '';
+                
+                // 设置业务架构名称 - 修正：businessArchitectures是对象而不是数组
+                detailBusinessArchitecture.textContent = businessArchitectures[user.businessArchitectureId] || '';
+                
+                // 设置其他信息
+                detailUserIp.textContent = user.userIp || '无';
+                detailIpControl.textContent = user.ipControl ? '是' : '否';
+                detailStatus.textContent = user.status === 1 ? '启用' : '禁用';
+                
+                // 获取用户关联的角色
+                const userRoles = userRoleRelations.filter(relation => relation.userId === userId);
+                const roleIds = userRoles.map(relation => relation.roleId);
+                const roles = mockRoles.filter(role => roleIds.includes(role.id));
+                
+                // 渲染用户关联的角色列表
+                const detailSection = document.querySelector('.detail-section');
+                const basicInfoGroup = document.querySelector('.detail-group:nth-child(1)');
+                
+                // 移除已存在的角色列表
+                const existingRoleList = document.getElementById('rolePermissionList');
+                if (existingRoleList) {
+                    const roleGroup = existingRoleList.closest('.detail-group');
+                    if (roleGroup) {
+                        roleGroup.remove();
+                    }
+                }
+                
+                // 创建新的角色列表组
+                const roleListContainer = document.createElement('div');
+                roleListContainer.className = 'detail-group';
+                
+                // 渲染角色列表
+                if (roles.length > 0) {
+                    let roleHtml = '';
+                    roles.forEach(role => {
+                        roleHtml += `
+                            <div class="permission-item">
+                                <div class="permission-name">${role.name}</div>
+                                <div class="permission-desc">${role.description}</div>
+                            </div>
+                        `;
+                    });
+                    roleListContainer.innerHTML = `
+                        <h3>关联角色列表</h3>
+                        <div class="permission-list" id="rolePermissionList">
+                            ${roleHtml}
+                        </div>
+                    `;
+                } else {
+                    roleListContainer.innerHTML = `
+                        <h3>关联角色列表</h3>
+                        <div class="permission-list" id="rolePermissionList">
+                            <div class="no-data">暂无关联角色</div>
+                        </div>
+                    `;
+                }
+                
+                // 插入到基本信息之后
+                detailSection.insertBefore(roleListContainer, basicInfoGroup.nextSibling);
+                
+                // 渲染权限列表
+                renderPermissionList(dataPermissionList, mockDataPermissions);
+                renderPermissionList(businessPermissionList, mockBusinessPermissions);
+                renderPermissionList(organizationPermissionList, mockOrganizationPermissions);
+                renderPermissionList(functionPermissionList, mockFunctionPermissions);
+                
+                // 显示弹窗
+                userDetailModal.style.display = 'flex';
+            }
+            
+            // 隐藏用户详情弹窗
+            function hideUserDetailModal() {
+                userDetailModal.style.display = 'none';
+            }
+            
+            // 渲染权限列表
+            function renderPermissionList(container, permissions) {
+                if (permissions.length === 0) {
+                    container.innerHTML = '<div class="no-data">暂无相关权限</div>';
+                    return;
+                }
+                
+                container.innerHTML = '';
+                permissions.forEach(permission => {
+                    const item = document.createElement('div');
+                    item.className = 'permission-item';
+                    item.innerHTML = `
+                        <span class="permission-name">${permission.name}</span>
+                        <span class="permission-desc">${permission.description}</span>
+                    `;
+                    container.appendChild(item);
+                });
+            }
+            
+            // 渲染只读权限列表（用于功能权限）
+            function renderReadOnlyPermissionList(containerId, permissions, userId) {
+                const container = document.getElementById(containerId);
+                
+                // 模拟用户已拥有的功能权限
+                const userFunctionPermissionIds = [1, 2, 4]; // 假设用户有用户管理、角色管理和日志查看权限
+                
+                // 过滤出用户已拥有的功能权限
+                const userPermissions = permissions.filter(permission => userFunctionPermissionIds.includes(permission.id));
+                
+                if (userPermissions.length === 0) {
+                    container.innerHTML = '<div class="no-data">暂无相关权限</div>';
+                    return;
+                }
+                
+                container.innerHTML = '';
+                userPermissions.forEach(permission => {
+                    const item = document.createElement('div');
+                    item.className = 'permission-item';
+                    item.innerHTML = `
+                        <span class="permission-name">${permission.name}</span>
+                        <span class="permission-desc">${permission.description}</span>
+                    `;
+                    container.appendChild(item);
+                });
+            }
+            
+            // 为关闭按钮添加事件监听
+            closeDetailModalBtn.addEventListener('click', hideUserDetailModal);
+            
+            // 全局函数 - 查看用户信息
+            window.viewUserInfo = function(id) {
+                showUserDetailModal(id);
+            };
+            
+            // 全局函数 - 禁用用户
+            window.disableUser = function(id) {
+                const user = mockUsers.find(user => user.id === id);
+                if (user) {
+                    showConfirmModal(`确定要禁用用户"${user.name}"吗？`, 'disable', id);
+                }
+            };
+            
+            // 全局函数 - 启用用户
+            window.enableUser = function(id) {
+                const user = mockUsers.find(user => user.id === id);
+                if (user) {
+                    showConfirmModal(`确定要启用用户"${user.name}"吗？`, 'enable', id);
+                }
+            };
+            
+            // 全局函数 - 删除用户
+            window.deleteUser = function(id) {
+                const user = mockUsers.find(user => user.id === id);
+                if (user) {
+                    showConfirmModal(`确定要删除用户"${user.name}"吗？此操作不可撤销。`, 'delete', id);
+                }
+            };
+            
+            // 全局函数 - 重置密码
+            window.resetUserPassword = function(id) {
+                const user = mockUsers.find(user => user.id === id);
+                if (user) {
+                    showResetPasswordModal(id);
+                }
+            };
+            
+            // 初始化页面
+            init();
+        });
+    </script>
+</body>
+</html>
