@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统基础管理平台 - 用户管理</title>
+    <link rel="stylesheet" href="../reset.css">
+    <link rel="stylesheet" href="../style.css">
+    <script src="../common.js"></script>
+    <style>
+        /* 用户管理页面特定样式 */
+        .user-table {
+            background-color: var(--white-color);
+            border-radius: 8px;
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+        }
+        
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .table-header h2 {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin: 0;
+        }
+        
+        .table-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px 24px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        th {
+            font-weight: 500;
+            color: var(--text-secondary);
+            background-color: var(--background-color);
+        }
+        
+        tr:hover {
+            background-color: var(--hover-color);
+        }
+        
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            font-size: 14px;
+            font-weight: 500;
+            margin-right: 8px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-name {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-badge.active {
+            background-color: var(--success-light);
+            color: var(--success-color);
+        }
+        
+        .status-badge.inactive {
+            background-color: var(--warning-light);
+            color: var(--warning-color);
+        }
+        
+        .user-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .pagination-info {
+            margin-right: 16px;
+            color: var(--text-secondary);
+        }
+        
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .pagination-button {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--border-color);
+            background-color: var(--white-color);
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+        }
+        
+        .pagination-button:hover:not(:disabled) {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .pagination-button:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        
+        .pagination-button.active {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: var(--white-color);
+        }
+        
+        .pagination-size {
+            padding: 4px 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--white-color);
+            color: var(--text-primary);
+        }
+        
+        /* 模态框样式 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .modal-overlay.visible {
+            display: flex;
+        }
+        
+        .modal {
+            background-color: var(--white-color);
+            border-radius: 8px;
+            width: 600px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-tertiary);
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+        
+        .modal-close:hover {
+            background-color: var(--hover-color);
+        }
+        
+        .modal-body {
+            padding: 24px;
+        }
+        
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        
+        /* 表单样式 */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        
+        .form-item {
+            margin-bottom: 16px;
+        }
+        
+        .form-item.full-width {
+            grid-column: span 2;
+        }
+        
+        .form-item label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .form-item input[type="text"],
+        .form-item input[type="password"],
+        .form-item input[type="email"],
+        .form-item input[type="tel"],
+        .form-item select,
+        .form-item textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+            color: var(--text-primary);
+            background-color: var(--white-color);
+            transition: border-color 0.3s;
+        }
+        
+        .form-item input:focus,
+        .form-item select:focus,
+        .form-item textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        /* 标签选择样式 */
+        .tag-select {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            min-height: 40px;
+        }
+        
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+            font-size: 12px;
+        }
+        
+        .tag-remove {
+            margin-left: 4px;
+            cursor: pointer;
+        }
+        
+        /* 确认对话框样式 */
+        .confirm-dialog {
+            background-color: var(--white-color);
+            border-radius: 8px;
+            width: 400px;
+            max-width: 90%;
+        }
+        
+        .confirm-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 24px;
+        }
+        
+        .confirm-icon.warning {
+            background-color: var(--warning-light);
+            color: var(--warning-color);
+        }
+        
+        .confirm-icon.error {
+            background-color: var(--error-light);
+            color: var(--error-color);
+        }
+        
+        .confirm-message {
+            text-align: center;
+            margin-bottom: 24px;
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="content-wrapper">
+        <main class="content">
+                <div class="content-header">
+                    <h1 class="page-title">用户管理</h1>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="addUserBtn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            新增用户
+                        </button>
+                        <button class="btn btn-default" id="importBtn">导入</button>
+                        <button class="btn btn-default" id="exportBtn">导出</button>
+                        <button class="btn btn-default" id="batchDeleteBtn" disabled>批量删除</button>
+                    </div>
+                </div>
+
+                <!-- 工具栏 -->
+                <div class="toolbar">
+                    <div class="search-filter">
+                        <input type="text" class="search-input" placeholder="搜索用户名/姓名/手机号..." id="userSearch">
+                        <select class="filter-select" id="userStatusFilter">
+                            <option value="all">全部状态</option>
+                            <option value="active">启用</option>
+                            <option value="inactive">禁用</option>
+                        </select>
+                        <select class="filter-select" id="userOrgFilter">
+                            <option value="all">全部组织</option>
+                            <option value="1">总公司</option>
+                            <option value="2">技术部</option>
+                            <option value="3">前端开发组</option>
+                            <option value="4">后端开发组</option>
+                            <option value="5">测试组</option>
+                            <option value="6">市场部</option>
+                            <option value="7">人力资源部</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 用户表格 -->
+                <div class="user-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>
+                                    <input type="checkbox" id="selectAllCheckbox">
+                                </th>
+                                <th>用户信息</th>
+                                <th>用户名</th>
+                                <th>所属组织</th>
+                                <th>角色</th>
+                                <th>手机号</th>
+                                <th>邮箱</th>
+                                <th>状态</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr data-id="1">
+                                <td><input type="checkbox" class="user-checkbox"></td>
+                                <td>
+                                    <div class="user-info">
+                                        <div class="user-avatar">张</div>
+                                        <span class="user-name">张三</span>
+                                    </div>
+                                </td>
+                                <td>zhangsan</td>
+                                <td>技术部</td>
+                                <td>
+                                    <span class="tag">系统管理员</span>
+                                </td>
+                                <td>13800138000</td>
+                                <td>zhangsan@example.com</td>
+                                <td><span class="status-badge active">启用</span></td>
+                                <td>2023-06-15 10:30</td>
+                                <td>
+                                    <div class="user-actions">
+                                        <button class="btn btn-icon edit-btn" title="编辑">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                        </button>
+                                        <button class="btn btn-icon role-btn" title="分配角色">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                                        </button>
+                                        <button class="btn btn-icon reset-btn" title="重置密码">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                        </button>
+                                        <button class="btn btn-icon disable-btn" title="禁用">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line></svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr data-id="2">
+                                <td><input type="checkbox" class="user-checkbox"></td>
+                                <td>
+                                    <div class="user-info">
+                                        <div class="user-avatar">李</div>
+                                        <span class="user-name">李四</span>
+                                    </div>
+                                </td>
+                                <td>lisi</td>
+                                <td>前端开发组</td>
+                                <td>
+                                    <span class="tag">开发人员</span>
+                                </td>
+                                <td>13800138001</td>
+                                <td>lisi@example.com</td>
+                                <td><span class="status-badge active">启用</span></td>
+                                <td>2023-06-16 14:20</td>
+                                <td>
+                                    <div class="user-actions">
+                                        <button class="btn btn-icon edit-btn" title="编辑">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                        </button>
+                                        <button class="btn btn-icon role-btn" title="分配角色">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                                        </button>
+                                        <button class="btn btn-icon reset-btn" title="重置密码">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                        </button>
+                                        <button class="btn btn-icon disable-btn" title="禁用">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line></svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr data-id="3">
+                                <td><input type="checkbox" class="user-checkbox"></td>
+                                <td>
+                                    <div class="user-info">
+                                        <div class="user-avatar">王</div>
+                                        <span class="user-name">王五</span>
+                                    </div>
+                                </td>
+                                <td>wangwu</td>
+                                <td>后端开发组</td>
+                                <td>
+                                    <span class="tag">开发人员</span>
+                                </td>
+                                <td>13800138002</td>
+                                <td>wangwu@example.com</td>
+                                <td><span class="status-badge active">启用</span></td>
+                                <td>2023-06-17 09:15</td>
+                                <td>
+                                    <div class="user-actions">
+                                        <button class="btn btn-icon edit-btn" title="编辑">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                        </button>
+                                        <button class="btn btn-icon role-btn" title="分配角色">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                                        </button>
+                                        <button class="btn btn-icon reset-btn" title="重置密码">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                        </button>
+                                        <button class="btn btn-icon disable-btn" title="禁用">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line></svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr data-id="4">
+                                <td><input type="checkbox" class="user-checkbox"></td>
+                                <td>
+                                    <div class="user-info">
+                                        <div class="user-avatar">赵</div>
+                                        <span class="user-name">赵六</span>
+                                    </div>
+                                </td>
+                                <td>zhaoliu</td>
+                                <td>测试组</td>
+                                <td>
+                                    <span class="tag">测试人员</span>
+                                </td>
+                                <td>13800138003</td>
+                                <td>zhaoliu@example.com</td>
+                                <td><span class="status-badge active">启用</span></td>
+                                <td>2023-06-18 16:45</td>
+                                <td>
+                                    <div class="user-actions">
+                                        <button class="btn btn-icon edit-btn" title="编辑">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                        </button>
+                                        <button class="btn btn-icon role-btn" title="分配角色">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                                        </button>
+                                        <button class="btn btn-icon reset-btn" title="重置密码">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                        </button>
+                                        <button class="btn btn-icon disable-btn" title="禁用">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line></svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr data-id="5">
+                                <td><input type="checkbox" class="user-checkbox"></td>
+                                <td>
+                                    <div class="user-info">
+                                        <div class="user-avatar">孙</div>
+                                        <span class="user-name">孙七</span>
+                                    </div>
+                                </td>
+                                <td>sunqi</td>
+                                <td>市场部</td>
+                                <td>
+                                    <span class="tag">市场人员</span>
+                                </td>
+                                <td>13800138004</td>
+                                <td>sunqi@example.com</td>
+                                <td><span class="status-badge inactive">禁用</span></td>
+                                <td>2023-06-19 11:30</td>
+                                <td>
+                                    <div class="user-actions">
+                                        <button class="btn btn-icon edit-btn" title="编辑">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                        </button>
+                                        <button class="btn btn-icon role-btn" title="分配角色">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                                        </button>
+                                        <button class="btn btn-icon reset-btn" title="重置密码">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                                        </button>
+                                        <button class="btn btn-icon enable-btn" title="启用">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="pagination">
+                        <div class="pagination-info">显示 1 到 5，共 12 条</div>
+                        <div class="pagination-controls">
+                            <button class="pagination-button" disabled>上一页</button>
+                            <button class="pagination-button active">1</button>
+                            <button class="pagination-button">2</button>
+                            <button class="pagination-button">3</button>
+                            <button class="pagination-button">下一页</button>
+                            <select class="pagination-size">
+                                <option value="5">5条/页</option>
+                                <option value="10">10条/页</option>
+                                <option value="20">20条/页</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- 新增/编辑用户模态框 -->
+    <div class="modal-overlay" id="userModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">新增用户</h3>
+                <button class="modal-close" id="closeModalBtn">×</button>
+            </div>
+            <div class="modal-body">
+                <form class="detail-form" id="userForm">
+                    <div class="form-grid">
+                        <div class="form-item">
+                            <label for="userName">用户名 <span class="required">*</span></label>
+                            <input type="text" id="userName" required>
+                        </div>
+                        <div class="form-item">
+                            <label for="realName">真实姓名 <span class="required">*</span></label>
+                            <input type="text" id="realName" required>
+                        </div>
+                        <div class="form-item">
+                            <label for="password">密码</label>
+                            <input type="password" id="password">
+                        </div>
+                        <div class="form-item">
+                            <label for="confirmPassword">确认密码</label>
+                            <input type="password" id="confirmPassword">
+                        </div>
+                        <div class="form-item">
+                            <label for="phone">手机号 <span class="required">*</span></label>
+                            <input type="tel" id="phone" required>
+                        </div>
+                        <div class="form-item">
+                            <label for="email">邮箱</label>
+                            <input type="email" id="email">
+                        </div>
+                        <div class="form-item">
+                            <label for="organization">所属组织 <span class="required">*</span></label>
+                            <select id="organization" required>
+                                <option value="">请选择组织</option>
+                                <option value="1">总公司</option>
+                                <option value="2">技术部</option>
+                                <option value="3">前端开发组</option>
+                                <option value="4">后端开发组</option>
+                                <option value="5">测试组</option>
+                                <option value="6">市场部</option>
+                                <option value="7">人力资源部</option>
+                            </select>
+                        </div>
+                        <div class="form-item">
+                            <label for="status">状态 <span class="required">*</span></label>
+                            <select id="status" required>
+                                <option value="active">启用</option>
+                                <option value="inactive">禁用</option>
+                            </select>
+                        </div>
+                        <div class="form-item full-width">
+                            <label for="description">备注</label>
+                            <textarea id="description" rows="3"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" id="modalCancelBtn">取消</button>
+                <button type="button" class="btn btn-primary" id="modalSaveBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分配角色模态框 -->
+    <div class="modal-overlay" id="roleModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">分配角色</h3>
+                <button class="modal-close" id="closeRoleModalBtn">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="role-selection">
+                    <div class="form-item">
+                        <label>可选角色</label>
+                        <div class="role-list">
+                            <label class="role-checkbox">
+                                <input type="checkbox" name="role" value="1">
+                                <span>系统管理员</span>
+                            </label>
+                            <label class="role-checkbox">
+                                <input type="checkbox" name="role" value="2">
+                                <span>开发人员</span>
+                            </label>
+                            <label class="role-checkbox">
+                                <input type="checkbox" name="role" value="3">
+                                <span>测试人员</span>
+                            </label>
+                            <label class="role-checkbox">
+                                <input type="checkbox" name="role" value="4">
+                                <span>市场人员</span>
+                            </label>
+                            <label class="role-checkbox">
+                                <input type="checkbox" name="role" value="5">
+                                <span>财务人员</span>
+                            </label>
+                            <label class="role-checkbox">
+                                <input type="checkbox" name="role" value="6">
+                                <span>普通用户</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" id="roleModalCancelBtn">取消</button>
+                <button type="button" class="btn btn-primary" id="roleModalSaveBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 确认对话框 -->
+    <div class="modal-overlay" id="confirmDialog">
+        <div class="confirm-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title" id="confirmTitle">确认操作</h3>
+                <button class="modal-close" id="closeConfirmBtn">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="confirm-icon warning" id="confirmIcon"></div>
+                <p class="confirm-message" id="confirmMessage">您确定要执行此操作吗？</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" id="confirmCancelBtn">取消</button>
+                <button type="button" class="btn btn-primary" id="confirmOkBtn">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全选/取消全选
+        const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+        const userCheckboxes = document.querySelectorAll('.user-checkbox');
+        const batchDeleteBtn = document.getElementById('batchDeleteBtn');
+        
+        selectAllCheckbox.addEventListener('change', function() {
+            const isChecked = this.checked;
+            userCheckboxes.forEach(checkbox => {
+                checkbox.checked = isChecked;
+            });
+            updateBatchDeleteButton();
+        });
+        
+        userCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                updateBatchDeleteButton();
+                // 检查是否所有复选框都被选中
+                const allChecked = Array.from(userCheckboxes).every(cb => cb.checked);
+                selectAllCheckbox.checked = allChecked;
+            });
+        });
+        
+        function updateBatchDeleteButton() {
+            const anyChecked = Array.from(userCheckboxes).some(checkbox => checkbox.checked);
+            batchDeleteBtn.disabled = !anyChecked;
+        }
+        
+        // 新增用户按钮点击事件
+        document.getElementById('addUserBtn').addEventListener('click', function() {
+            // 设置模态框标题
+            document.getElementById('modalTitle').textContent = '新增用户';
+            
+            // 重置表单
+            document.getElementById('userForm').reset();
+            
+            // 显示密码字段
+            document.getElementById('password').parentNode.style.display = 'block';
+            document.getElementById('confirmPassword').parentNode.style.display = 'block';
+            
+            // 显示模态框
+            document.getElementById('userModal').classList.add('visible');
+        });
+        
+        // 编辑按钮点击事件
+        const editButtons = document.querySelectorAll('.edit-btn');
+        editButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const row = this.closest('tr');
+                const userId = row.dataset.id;
+                const userName = row.querySelector('td:nth-child(3)').textContent;
+                const realName = row.querySelector('.user-name').textContent;
+                const phone = row.querySelector('td:nth-child(7)').textContent;
+                const email = row.querySelector('td:nth-child(8)').textContent;
+                const status = row.querySelector('.status-badge').classList.contains('active') ? 'active' : 'inactive';
+                
+                // 设置模态框标题
+                document.getElementById('modalTitle').textContent = '编辑用户';
+                
+                // 填充表单数据
+                document.getElementById('userName').value = userName;
+                document.getElementById('realName').value = realName;
+                document.getElementById('phone').value = phone;
+                document.getElementById('email').value = email;
+                document.getElementById('status').value = status;
+                
+                // 隐藏密码字段（编辑时可选）
+                document.getElementById('password').parentNode.style.display = 'none';
+                document.getElementById('confirmPassword').parentNode.style.display = 'none';
+                
+                // 显示模态框
+                document.getElementById('userModal').classList.add('visible');
+            });
+        });
+        
+        // 分配角色按钮点击事件
+        const roleButtons = document.querySelectorAll('.role-btn');
+        roleButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const row = this.closest('tr');
+                const userId = row.dataset.id;
+                const userName = row.querySelector('.user-name').textContent;
+                
+                // 更新模态框标题
+                document.querySelector('#roleModal .modal-title').textContent = `为用户 ${userName} 分配角色`;
+                
+                // 重置角色选择
+                document.querySelectorAll('input[name="role"]').forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+                
+                // 显示模态框
+                document.getElementById('roleModal').classList.add('visible');
+            });
+        });
+        
+        // 重置密码按钮点击事件
+        const resetButtons = document.querySelectorAll('.reset-btn');
+        let currentUserId = null;
+        let currentAction = null;
+        
+        resetButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const row = this.closest('tr');
+                currentUserId = row.dataset.id;
+                const userName = row.querySelector('.user-name').textContent;
+                
+                // 设置确认对话框
+                document.getElementById('confirmTitle').textContent = '重置密码';
+                document.getElementById('confirmMessage').textContent = `您确定要重置用户 ${userName} 的密码吗？`;
+                document.getElementById('confirmIcon').className = 'confirm-icon warning';
+                currentAction = 'resetPassword';
+                
+                // 显示确认对话框
+                document.getElementById('confirmDialog').classList.add('visible');
+            });
+        });
+        
+        // 禁用/启用按钮点击事件
+        const disableButtons = document.querySelectorAll('.disable-btn');
+        const enableButtons = document.querySelectorAll('.enable-btn');
+        
+        disableButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const row = this.closest('tr');
+                currentUserId = row.dataset.id;
+                const userName = row.querySelector('.user-name').textContent;
+                
+                // 设置确认对话框
+                document.getElementById('confirmTitle').textContent = '禁用用户';
+                document.getElementById('confirmMessage').textContent = `您确定要禁用用户 ${userName} 吗？`;
+                document.getElementById('confirmIcon').className = 'confirm-icon warning';
+                currentAction = 'disableUser';
+                
+                // 显示确认对话框
+                document.getElementById('confirmDialog').classList.add('visible');
+            });
+        });
+        
+        enableButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const row = this.closest('tr');
+                currentUserId = row.dataset.id;
+                const userName = row.querySelector('.user-name').textContent;
+                
+                // 设置确认对话框
+                document.getElementById('confirmTitle').textContent = '启用用户';
+                document.getElementById('confirmMessage').textContent = `您确定要启用用户 ${userName} 吗？`;
+                document.getElementById('confirmIcon').className = 'confirm-icon warning';
+                currentAction = 'enableUser';
+                
+                // 显示确认对话框
+                document.getElementById('confirmDialog').classList.add('visible');
+            });
+        });
+        
+        // 批量删除按钮点击事件
+        document.getElementById('batchDeleteBtn').addEventListener('click', function() {
+            const selectedUsers = Array.from(userCheckboxes)
+                .filter(checkbox => checkbox.checked)
+                .map(checkbox => checkbox.closest('tr').querySelector('.user-name').textContent);
+            
+            // 设置确认对话框
+            document.getElementById('confirmTitle').textContent = '批量删除';
+            document.getElementById('confirmMessage').textContent = `您确定要删除选中的 ${selectedUsers.length} 个用户吗？`;
+            document.getElementById('confirmIcon').className = 'confirm-icon error';
+            currentAction = 'batchDelete';
+            
+            // 显示确认对话框
+            document.getElementById('confirmDialog').classList.add('visible');
+        });
+        
+        // 关闭模态框
+        document.getElementById('closeModalBtn').addEventListener('click', function() {
+            document.getElementById('userModal').classList.remove('visible');
+        });
+        
+        document.getElementById('modalCancelBtn').addEventListener('click', function() {
+            document.getElementById('userModal').classList.remove('visible');
+        });
+        
+        document.getElementById('closeRoleModalBtn').addEventListener('click', function() {
+            document.getElementById('roleModal').classList.remove('visible');
+        });
+        
+        document.getElementById('roleModalCancelBtn').addEventListener('click', function() {
+            document.getElementById('roleModal').classList.remove('visible');
+        });
+        
+        document.getElementById('closeConfirmBtn').addEventListener('click', function() {
+            document.getElementById('confirmDialog').classList.remove('visible');
+        });
+        
+        document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+            document.getElementById('confirmDialog').classList.remove('visible');
+        });
+        
+        // 保存用户
+        document.getElementById('modalSaveBtn').addEventListener('click', function() {
+            // 表单验证
+            const userForm = document.getElementById('userForm');
+            if (!userForm.checkValidity()) {
+                userForm.reportValidity();
+                return;
+            }
+            
+            // 模拟保存操作
+            const formData = new FormData(userForm);
+            const data = Object.fromEntries(formData.entries());
+            
+            console.log('保存用户数据:', data);
+            
+            // 显示成功提示
+            alert('用户保存成功！');
+            
+            // 关闭模态框
+            document.getElementById('userModal').classList.remove('visible');
+        });
+        
+        // 保存角色分配
+        document.getElementById('roleModalSaveBtn').addEventListener('click', function() {
+            // 获取选中的角色
+            const selectedRoles = Array.from(document.querySelectorAll('input[name="role"]:checked'))
+                .map(checkbox => checkbox.value);
+            
+            console.log('保存角色分配:', selectedRoles);
+            
+            // 显示成功提示
+            alert('角色分配成功！');
+            
+            // 关闭模态框
+            document.getElementById('roleModal').classList.remove('visible');
+        });
+        
+        // 确认操作
+        document.getElementById('confirmOkBtn').addEventListener('click', function() {
+            console.log('执行操作:', currentAction, '用户ID:', currentUserId);
+            
+            // 根据当前操作类型执行不同的逻辑
+            switch (currentAction) {
+                case 'resetPassword':
+                    alert('密码重置成功！新密码已发送到用户邮箱。');
+                    break;
+                case 'disableUser':
+                    alert('用户已成功禁用！');
+                    break;
+                case 'enableUser':
+                    alert('用户已成功启用！');
+                    break;
+                case 'batchDelete':
+                    alert('选中的用户已成功删除！');
+                    break;
+            }
+            
+            // 关闭确认对话框
+            document.getElementById('confirmDialog').classList.remove('visible');
+        });
+        
+        // 搜索功能
+        document.getElementById('userSearch').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const userName = row.querySelector('td:nth-child(3)').textContent.toLowerCase();
+                const realName = row.querySelector('.user-name').textContent.toLowerCase();
+                const phone = row.querySelector('td:nth-child(7)').textContent.toLowerCase();
+                const email = row.querySelector('td:nth-child(8)').textContent.toLowerCase();
+                
+                if (userName.includes(searchTerm) || realName.includes(searchTerm) || phone.includes(searchTerm) || email.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+        
+        // 状态筛选
+        document.getElementById('userStatusFilter').addEventListener('change', function() {
+            const status = this.value;
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const statusBadge = row.querySelector('.status-badge');
+                if (status === 'all' || (status === 'active' && statusBadge.classList.contains('active')) || (status === 'inactive' && statusBadge.classList.contains('inactive'))) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+        
+        // 组织筛选
+        document.getElementById('userOrgFilter').addEventListener('change', function() {
+            const orgId = this.value;
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const orgName = row.querySelector('td:nth-child(4)').textContent;
+                if (orgId === 'all' || (orgId === '1' && orgName === '总公司') || (orgId === '2' && orgName === '技术部') || 
+                    (orgId === '3' && orgName === '前端开发组') || (orgId === '4' && orgName === '后端开发组') || 
+                    (orgId === '5' && orgName === '测试组') || (orgId === '6' && orgName === '市场部') || 
+                    (orgId === '7' && orgName === '人力资源部')) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+        
+        // 导入和导出按钮事件
+        document.getElementById('importBtn').addEventListener('click', function() {
+            alert('请选择要导入的CSV或Excel文件');
+        });
+        
+        document.getElementById('exportBtn').addEventListener('click', function() {
+            alert('数据导出成功！');
+        });
+    </script>
+</body>
+</html>
