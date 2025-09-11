@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人员赋权管理 - 系统基础管理平台</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* 人员赋权管理页面特定样式 */
+        .authorization-container {
+            padding: 20px;
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .page-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--white-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+        
+        .btn-default {
+            background-color: var(--white-color);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        
+        .btn-default:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .btn-danger {
+            background-color: var(--error-color);
+            color: var(--white-color);
+        }
+        
+        .btn-danger:hover {
+            background-color: #e53935;
+        }
+        
+        .search-container {
+            background-color: var(--white-color);
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .search-form {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .search-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .search-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .search-input {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+            width: 200px;
+        }
+        
+        .search-select {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+            width: 150px;
+        }
+        
+        .user-role-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .user-list-section,
+        .role-user-section {
+            flex: 1;
+            background-color: var(--white-color);
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .section-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--section-header-bg);
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .section-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .section-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+        
+        .section-search {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .section-search input {
+            width: 100%;
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .data-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0;
+        }
+        
+        .data-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .data-item:hover {
+            background-color: var(--hover-color);
+        }
+        
+        .data-item.selected {
+            background-color: var(--primary-light);
+        }
+        
+        .data-item-checkbox {
+            margin: 0;
+        }
+        
+        .data-item-info {
+            flex: 1;
+        }
+        
+        .data-item-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        
+        .data-item-detail {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .transfer-buttons {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .transfer-btn {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            background-color: var(--white-color);
+            color: var(--text-primary);
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 40px;
+        }
+        
+        .transfer-btn:hover:not(:disabled) {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .transfer-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 12px 16px;
+            border-top: 1px solid var(--border-color);
+            gap: 8px;
+        }
+        
+        .pagination-info {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .pagination-select {
+            padding: 4px 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .pagination-btn {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            background-color: var(--white-color);
+            color: var(--text-primary);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .pagination-btn:hover:not(:disabled) {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .pagination-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        
+        .pagination-btn.active {
+            background-color: var(--primary-color);
+            color: var(--white-color);
+            border-color: var(--primary-color);
+        }
+        
+        /* 状态标签 */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-enabled {
+            background-color: var(--success-light);
+            color: var(--success-color);
+        }
+        
+        .status-disabled {
+            background-color: var(--disabled-light);
+            color: var(--disabled-color);
+        }
+    </style>
+    <script src="../common.js"></script>
+</head>
+<body>
+    <div class="authorization-container">
+        <!-- 页面头部 -->
+        <div class="page-header">
+            <h1 class="page-title">人员赋权管理</h1>
+            <div class="action-buttons">
+                <button class="btn btn-default" id="btnRefresh">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                    刷新
+                </button>
+            </div>
+        </div>
+        
+        <!-- 搜索条件 -->
+        <div class="search-container">
+            <form class="search-form" id="searchForm">
+                <div class="search-group">
+                    <label class="search-label">角色：</label>
+                    <select class="search-select" id="roleSelect">
+                        <option value="">请选择角色</option>
+                        <option value="1">超级管理员</option>
+                        <option value="2">系统管理员</option>
+                        <option value="3">部门管理员</option>
+                        <option value="4">普通用户</option>
+                        <option value="5">只读用户</option>
+                    </select>
+                </div>
+                <div class="search-group">
+                    <label class="search-label">部门：</label>
+                    <select class="search-select" id="departmentSelect">
+                        <option value="">全部部门</option>
+                        <option value="1">技术部</option>
+                        <option value="2">产品部</option>
+                        <option value="3">运营部</option>
+                        <option value="4">财务部</option>
+                        <option value="5">人力资源部</option>
+                    </select>
+                </div>
+                <div class="search-group">
+                    <label class="search-label">状态：</label>
+                    <select class="search-select" id="userStatus">
+                        <option value="">全部</option>
+                        <option value="enabled">启用</option>
+                        <option value="disabled">禁用</option>
+                    </select>
+                </div>
+                <button type="button" class="btn btn-primary" id="btnSearch">搜索</button>
+                <button type="reset" class="btn btn-default" id="btnReset">重置</button>
+            </form>
+        </div>
+        
+        <!-- 用户和角色赋权区域 -->
+        <div class="user-role-container">
+            <!-- 可选用户列表 -->
+            <div class="user-list-section">
+                <div class="section-header">
+                    <div class="section-title">可选用户</div>
+                    <div class="section-actions">
+                        <button class="btn btn-default" id="btnSelectAllUsers" style="padding: 4px 8px; font-size: 12px;">全选</button>
+                        <button class="btn btn-default" id="btnDeselectAllUsers" style="padding: 4px 8px; font-size: 12px;">取消全选</button>
+                    </div>
+                </div>
+                <div class="section-body">
+                    <div class="section-search">
+                        <input type="text" id="userSearchInput" placeholder="搜索用户名称/工号">
+                    </div>
+                    <div class="data-list" id="availableUserList">
+                        <div class="data-item" data-id="1">
+                            <input type="checkbox" class="data-item-checkbox select-user">
+                            <div class="data-item-info">
+                                <div class="data-item-name">张三</div>
+                                <div class="data-item-detail">工号：EMP001 | 部门：技术部 | 职位：高级工程师</div>
+                            </div>
+                            <span class="status-badge status-enabled">启用</span>
+                        </div>
+                        <div class="data-item" data-id="2">
+                            <input type="checkbox" class="data-item-checkbox select-user">
+                            <div class="data-item-info">
+                                <div class="data-item-name">李四</div>
+                                <div class="data-item-detail">工号：EMP002 | 部门：技术部 | 职位：前端工程师</div>
+                            </div>
+                            <span class="status-badge status-enabled">启用</span>
+                        </div>
+                        <div class="data-item" data-id="3">
+                            <input type="checkbox" class="data-item-checkbox select-user">
+                            <div class="data-item-info">
+                                <div class="data-item-name">王五</div>
+                                <div class="data-item-detail">工号：EMP003 | 部门：产品部 | 职位：产品经理</div>
+                            </div>
+                            <span class="status-badge status-enabled">启用</span>
+                        </div>
+                        <div class="data-item" data-id="4">
+                            <input type="checkbox" class="data-item-checkbox select-user">
+                            <div class="data-item-info">
+                                <div class="data-item-name">赵六</div>
+                                <div class="data-item-detail">工号：EMP004 | 部门：运营部 | 职位：运营专员</div>
+                            </div>
+                            <span class="status-badge status-enabled">启用</span>
+                        </div>
+                        <div class="data-item" data-id="5">
+                            <input type="checkbox" class="data-item-checkbox select-user">
+                            <div class="data-item-info">
+                                <div class="data-item-name">钱七</div>
+                                <div class="data-item-detail">工号：EMP005 | 部门：财务部 | 职位：财务专员</div>
+                            </div>
+                            <span class="status-badge status-enabled">启用</span>
+                        </div>
+                        <div class="data-item" data-id="6">
+                            <input type="checkbox" class="data-item-checkbox select-user">
+                            <div class="data-item-info">
+                                <div class="data-item-name">孙八</div>
+                                <div class="data-item-detail">工号：EMP006 | 部门：人力资源部 | 职位：HR专员</div>
+                            </div>
+                            <span class="status-badge status-enabled">启用</span>
+                        </div>
+                        <div class="data-item" data-id="7">
+                            <input type="checkbox" class="data-item-checkbox select-user">
+                            <div class="data-item-info">
+                                <div class="data-item-name">周九</div>
+                                <div class="data-item-detail">工号：EMP007 | 部门：技术部 | 职位：测试工程师</div>
+                            </div>
+                            <span class="status-badge status-disabled">禁用</span>
+                        </div>
+                        <div class="data-item" data-id="8">
+                            <input type="checkbox" class="data-item-checkbox select-user">
+                            <div class="data-item-info">
+                                <div class="data-item-name">吴十</div>
+                                <div class="data-item-detail">工号：EMP008 | 部门：产品部 | 职位：UI设计师</div>
+                            </div>
+                            <span class="status-badge status-enabled">启用</span>
+                        </div>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 24 条记录</div>
+                        <select class="pagination-select">
+                            <option>8条/页</option>
+                            <option>16条/页</option>
+                            <option>32条/页</option>
+                        </select>
+                        <button class="pagination-btn" disabled>上一页</button>
+                        <button class="pagination-btn active">1</button>
+                        <button class="pagination-btn">2</button>
+                        <button class="pagination-btn">3</button>
+                        <button class="pagination-btn">下一页</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 转移按钮 -->
+            <div class="transfer-buttons">
+                <button class="transfer-btn" id="btnAssign" disabled>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="16" y1="4" x2="22" y2="10"></line><polyline points="14 10 22 10 22 18"></polyline><line x1="8" y1="20" x2="2" y2="14"></line><polyline points="4 14 2 14 2 6"></polyline></svg>
+                </button>
+                <button class="transfer-btn" id="btnRemove" disabled>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="4" x2="2" y2="10"></line><polyline points="10 10 2 10 2 18"></polyline><line x1="16" y1="20" x2="22" y2="14"></line><polyline points="14 14 22 14 22 6"></polyline></svg>
+                </button>
+            </div>
+            
+            <!-- 已赋权用户列表 -->
+            <div class="role-user-section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <span id="currentRoleName">未选择角色</span> - 已赋权用户
+                    </div>
+                    <div class="section-actions">
+                        <button class="btn btn-default" id="btnSelectAllAssigned" style="padding: 4px 8px; font-size: 12px;">全选</button>
+                        <button class="btn btn-default" id="btnDeselectAllAssigned" style="padding: 4px 8px; font-size: 12px;">取消全选</button>
+                    </div>
+                </div>
+                <div class="section-body">
+                    <div class="section-search">
+                        <input type="text" id="assignedUserSearchInput" placeholder="搜索已赋权用户">
+                    </div>
+                    <div class="data-list" id="assignedUserList">
+                        <!-- 已赋权用户列表，根据选择的角色动态显示 -->
+                        <div class="data-item" data-id="">
+                            <div class="data-item-info" style="text-align: center; width: 100%;">
+                                <div style="color: var(--text-secondary);">请先选择角色</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pagination">
+                        <div class="pagination-info">共 0 条记录</div>
+                        <select class="pagination-select">
+                            <option>8条/页</option>
+                            <option>16条/页</option>
+                            <option>32条/页</option>
+                        </select>
+                        <button class="pagination-btn" disabled>上一页</button>
+                        <button class="pagination-btn active" disabled>1</button>
+                        <button class="pagination-btn" disabled>下一页</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 批量操作确认弹窗 -->
+    <div class="modal" id="confirmModal" style="display: none;">
+        <div class="modal-mask" onclick="closeModal('confirmModal')"></div>
+        <div class="modal-content" style="width: 400px;">
+            <div class="modal-header">
+                <h2 class="modal-title" id="confirmTitle">确认操作</h2>
+                <button class="modal-close" onclick="closeModal('confirmModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage">确定要执行此操作吗？</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default" onclick="closeModal('confirmModal')">取消</button>
+                <button class="btn btn-primary" id="btnConfirmAction">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 按钮事件绑定
+            document.getElementById('btnRefresh').addEventListener('click', refreshPage);
+            document.getElementById('btnSearch').addEventListener('click', searchUsers);
+            document.getElementById('btnReset').addEventListener('click', resetSearchForm);
+            
+            // 角色选择变化
+            document.getElementById('roleSelect').addEventListener('change', onRoleChange);
+            
+            // 全选/取消全选按钮
+            document.getElementById('btnSelectAllUsers').addEventListener('click', selectAllUsers);
+            document.getElementById('btnDeselectAllUsers').addEventListener('click', deselectAllUsers);
+            document.getElementById('btnSelectAllAssigned').addEventListener('click', selectAllAssigned);
+            document.getElementById('btnDeselectAllAssigned').addEventListener('click', deselectAllAssigned);
+            
+            // 转移按钮
+            document.getElementById('btnAssign').addEventListener('click', showAssignConfirm);
+            document.getElementById('btnRemove').addEventListener('click', showRemoveConfirm);
+            
+            // 确认操作按钮
+            document.getElementById('btnConfirmAction').addEventListener('click', confirmAction);
+            
+            // 搜索框事件
+            document.getElementById('userSearchInput').addEventListener('input', filterAvailableUsers);
+            document.getElementById('assignedUserSearchInput').addEventListener('input', filterAssignedUsers);
+            
+            // 初始化用户选择框事件
+            initUserCheckboxes();
+        });
+        
+        // 初始化用户选择框事件
+        function initUserCheckboxes() {
+            // 可选用户列表的选择框事件
+            const availableCheckboxes = document.querySelectorAll('.select-user');
+            availableCheckboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', updateAssignButtonState);
+            });
+            
+            // 已赋权用户列表的选择框事件（初始加载时可能没有）
+            updateRemoveButtonState();
+        }
+        
+        // 角色选择变化处理
+        function onRoleChange() {
+            const roleSelect = document.getElementById('roleSelect');
+            const roleId = roleSelect.value;
+            const roleName = roleSelect.options[roleSelect.selectedIndex].text;
+            
+            // 更新当前角色名称显示
+            document.getElementById('currentRoleName').textContent = roleId ? roleName : '未选择角色';
+            
+            // 清空已赋权用户列表的选择状态
+            deselectAllAssigned();
+            
+            // 根据选择的角色加载已赋权用户
+            if (roleId) {
+                loadAssignedUsers(roleId);
+            } else {
+                clearAssignedUsers();
+            }
+            
+            // 更新按钮状态
+            updateAssignButtonState();
+            updateRemoveButtonState();
+        }
+        
+        // 加载已赋权用户
+        function loadAssignedUsers(roleId) {
+            const assignedUserList = document.getElementById('assignedUserList');
+            
+            // 清空列表
+            assignedUserList.innerHTML = '';
+            
+            // 模拟根据角色ID加载已赋权用户
+            let assignedUsers = [];
+            
+            if (roleId === '1') { // 超级管理员
+                assignedUsers = [
+                    {id: '9', name: '管理员', empNo: 'ADMIN001', department: '系统管理部', position: '超级管理员', status: 'enabled'}
+                ];
+            } else if (roleId === '2') { // 系统管理员
+                assignedUsers = [
+                    {id: '10', name: '系统管理员1', empNo: 'SYSADMIN001', department: '系统管理部', position: '系统管理员', status: 'enabled'},
+                    {id: '11', name: '系统管理员2', empNo: 'SYSADMIN002', department: '系统管理部', position: '系统管理员', status: 'enabled'}
+                ];
+            } else if (roleId === '3') { // 部门管理员
+                assignedUsers = [
+                    {id: '1', name: '张三', empNo: 'EMP001', department: '技术部', position: '高级工程师', status: 'enabled'},
+                    {id: '3', name: '王五', empNo: 'EMP003', department: '产品部', position: '产品经理', status: 'enabled'},
+                    {id: '5', name: '钱七', empNo: 'EMP005', department: '财务部', position: '财务专员', status: 'enabled'}
+                ];
+            } else if (roleId === '4') { // 普通用户
+                assignedUsers = [
+                    {id: '2', name: '李四', empNo: 'EMP002', department: '技术部', position: '前端工程师', status: 'enabled'},
+                    {id: '4', name: '赵六', empNo: 'EMP004', department: '运营部', position: '运营专员', status: 'enabled'},
+                    {id: '6', name: '孙八', empNo: 'EMP006', department: '人力资源部', position: 'HR专员', status: 'enabled'},
+                    {id: '8', name: '吴十', empNo: 'EMP008', department: '产品部', position: 'UI设计师', status: 'enabled'}
+                ];
+            } else if (roleId === '5') { // 只读用户
+                assignedUsers = [
+                    {id: '7', name: '周九', empNo: 'EMP007', department: '技术部', position: '测试工程师', status: 'disabled'}
+                ];
+            }
+            
+            // 显示已赋权用户
+            if (assignedUsers.length > 0) {
+                assignedUsers.forEach(user => {
+                    const userItem = document.createElement('div');
+                    userItem.className = 'data-item';
+                    userItem.setAttribute('data-id', user.id);
+                    
+                    const statusClass = user.status === 'enabled' ? 'status-enabled' : 'status-disabled';
+                    const statusText = user.status === 'enabled' ? '启用' : '禁用';
+                    
+                    userItem.innerHTML = `
+                        <input type="checkbox" class="data-item-checkbox select-assigned">
+                        <div class="data-item-info">
+                            <div class="data-item-name">${user.name}</div>
+                            <div class="data-item-detail">工号：${user.empNo} | 部门：${user.department} | 职位：${user.position}</div>
+                        </div>
+                        <span class="status-badge ${statusClass}">${statusText}</span>
+                    `;
+                    
+                    assignedUserList.appendChild(userItem);
+                });
+                
+                // 绑定选择框事件
+                const assignedCheckboxes = document.querySelectorAll('.select-assigned');
+                assignedCheckboxes.forEach(checkbox => {
+                    checkbox.addEventListener('change', updateRemoveButtonState);
+                });
+                
+                // 更新分页信息
+                document.querySelector('#assignedUserList + .pagination .pagination-info').textContent = `共 ${assignedUsers.length} 条记录`;
+            } else {
+                // 显示空状态
+                const emptyItem = document.createElement('div');
+                emptyItem.className = 'data-item';
+                emptyItem.innerHTML = `
+                    <div class="data-item-info" style="text-align: center; width: 100%;">
+                        <div style="color: var(--text-secondary);">暂无已赋权用户</div>
+                    </div>
+                `;
+                assignedUserList.appendChild(emptyItem);
+                
+                // 更新分页信息
+                document.querySelector('#assignedUserList + .pagination .pagination-info').textContent = '共 0 条记录';
+            }
+            
+            // 应用搜索过滤
+            filterAssignedUsers();
+        }
+        
+        // 清空已赋权用户列表
+        function clearAssignedUsers() {
+            const assignedUserList = document.getElementById('assignedUserList');
+            assignedUserList.innerHTML = '';
+            
+            const emptyItem = document.createElement('div');
+            emptyItem.className = 'data-item';
+            emptyItem.innerHTML = `
+                <div class="data-item-info" style="text-align: center; width: 100%;">
+                    <div style="color: var(--text-secondary);">请先选择角色</div>
+                </div>
+            `;
+            assignedUserList.appendChild(emptyItem);
+            
+            // 更新分页信息
+            document.querySelector('#assignedUserList + .pagination .pagination-info').textContent = '共 0 条记录';
+        }
+        
+        // 更新赋权按钮状态
+        function updateAssignButtonState() {
+            const roleId = document.getElementById('roleSelect').value;
+            const selectedUsers = document.querySelectorAll('.select-user:checked');
+            const btnAssign = document.getElementById('btnAssign');
+            
+            btnAssign.disabled = !roleId || selectedUsers.length === 0;
+        }
+        
+        // 更新解权按钮状态
+        function updateRemoveButtonState() {
+            const selectedUsers = document.querySelectorAll('.select-assigned:checked');
+            const btnRemove = document.getElementById('btnRemove');
+            
+            btnRemove.disabled = selectedUsers.length === 0;
+        }
+        
+        // 全选可选用户
+        function selectAllUsers() {
+            const checkboxes = document.querySelectorAll('.select-user');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = true;
+            });
+            updateAssignButtonState();
+        }
+        
+        // 取消全选可选用户
+        function deselectAllUsers() {
+            const checkboxes = document.querySelectorAll('.select-user');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            updateAssignButtonState();
+        }
+        
+        // 全选已赋权用户
+        function selectAllAssigned() {
+            const checkboxes = document.querySelectorAll('.select-assigned');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = true;
+            });
+            updateRemoveButtonState();
+        }
+        
+        // 取消全选已赋权用户
+        function deselectAllAssigned() {
+            const checkboxes = document.querySelectorAll('.select-assigned');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            updateRemoveButtonState();
+        }
+        
+        // 显示赋权确认弹窗
+        function showAssignConfirm() {
+            const selectedUsers = document.querySelectorAll('.select-user:checked');
+            const roleName = document.getElementById('currentRoleName').textContent;
+            
+            document.getElementById('confirmTitle').textContent = '赋权确认';
+            document.getElementById('confirmMessage').textContent = `确定要将 ${selectedUsers.length} 个用户赋予 "${roleName}" 角色吗？`;
+            document.getElementById('btnConfirmAction').setAttribute('data-action', 'assign');
+            document.getElementById('confirmModal').style.display = 'block';
+        }
+        
+        // 显示解权确认弹窗
+        function showRemoveConfirm() {
+            const selectedUsers = document.querySelectorAll('.select-assigned:checked');
+            const roleName = document.getElementById('currentRoleName').textContent;
+            
+            document.getElementById('confirmTitle').textContent = '解权确认';
+            document.getElementById('confirmMessage').textContent = `确定要从 "${roleName}" 角色中移除 ${selectedUsers.length} 个用户吗？`;
+            document.getElementById('btnConfirmAction').setAttribute('data-action', 'remove');
+            document.getElementById('confirmModal').style.display = 'block';
+        }
+        
+        // 确认操作
+        function confirmAction() {
+            const action = document.getElementById('btnConfirmAction').getAttribute('data-action');
+            const roleId = document.getElementById('roleSelect').value;
+            
+            if (action === 'assign') {
+                const selectedUsers = document.querySelectorAll('.select-user:checked');
+                const userIds = Array.from(selectedUsers).map(checkbox => checkbox.closest('.data-item').getAttribute('data-id'));
+                
+                // 模拟赋权操作
+                setTimeout(() => {
+                    showMessage(`成功将 ${userIds.length} 个用户赋予角色`, 'success');
+                    closeModal('confirmModal');
+                    
+                    // 清空选择状态
+                    deselectAllUsers();
+                    
+                    // 重新加载已赋权用户列表
+                    loadAssignedUsers(roleId);
+                }, 500);
+            } else if (action === 'remove') {
+                const selectedUsers = document.querySelectorAll('.select-assigned:checked');
+                const userIds = Array.from(selectedUsers).map(checkbox => checkbox.closest('.data-item').getAttribute('data-id'));
+                
+                // 模拟解权操作
+                setTimeout(() => {
+                    showMessage(`成功从角色中移除 ${userIds.length} 个用户`, 'success');
+                    closeModal('confirmModal');
+                    
+                    // 清空选择状态
+                    deselectAllAssigned();
+                    
+                    // 重新加载已赋权用户列表
+                    loadAssignedUsers(roleId);
+                }, 500);
+            }
+        }
+        
+        // 过滤可选用户
+        function filterAvailableUsers() {
+            const searchText = document.getElementById('userSearchInput').value.toLowerCase();
+            const userItems = document.querySelectorAll('#availableUserList .data-item');
+            
+            userItems.forEach(item => {
+                const userName = item.querySelector('.data-item-name').textContent.toLowerCase();
+                const userDetail = item.querySelector('.data-item-detail').textContent.toLowerCase();
+                
+                if (userName.includes(searchText) || userDetail.includes(searchText)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+        
+        // 过滤已赋权用户
+        function filterAssignedUsers() {
+            const searchText = document.getElementById('assignedUserSearchInput').value.toLowerCase();
+            const userItems = document.querySelectorAll('#assignedUserList .data-item');
+            
+            userItems.forEach(item => {
+                const nameElement = item.querySelector('.data-item-name');
+                const detailElement = item.querySelector('.data-item-detail');
+                
+                // 跳过空状态提示
+                if (!nameElement || !detailElement) {
+                    return;
+                }
+                
+                const userName = nameElement.textContent.toLowerCase();
+                const userDetail = detailElement.textContent.toLowerCase();
+                
+                if (userName.includes(searchText) || userDetail.includes(searchText)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+        
+        // 搜索用户
+        function searchUsers() {
+            const roleId = document.getElementById('roleSelect').value;
+            const departmentId = document.getElementById('departmentSelect').value;
+            const userStatus = document.getElementById('userStatus').value;
+            
+            // 模拟搜索操作
+            let roleText = document.getElementById('roleSelect').options[document.getElementById('roleSelect').selectedIndex].text;
+            let departmentText = document.getElementById('departmentSelect').options[document.getElementById('departmentSelect').selectedIndex].text;
+            let statusText = document.getElementById('userStatus').options[document.getElementById('userStatus').selectedIndex].text;
+            
+            showMessage(`正在搜索 角色:${roleText} 部门:${departmentText} 状态:${statusText} 的用户`, 'info');
+            
+            // 实际项目中这里会根据搜索条件过滤数据
+        }
+        
+        // 重置搜索表单
+        function resetSearchForm() {
+            document.getElementById('searchForm').reset();
+            onRoleChange(); // 触发角色选择变化事件，重新加载数据
+        }
+        
+        // 刷新页面
+        function refreshPage() {
+            showMessage('页面刷新成功', 'success');
+            resetSearchForm();
+        }
+        
+        // 关闭弹窗
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+    </script>
+</body>
+</html>
